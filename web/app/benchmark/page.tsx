@@ -75,9 +75,8 @@ export default function BenchmarkPage() {
         <div className="relative mx-auto max-w-6xl px-5 pb-14">
           <p className="mt-12 text-sm font-bold uppercase tracking-widest text-sky">The benchmark</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
-            We tried to talk it into paying. {d ? (st?.promptOnlyAll && st.hijackedAll
-              ? st.promptOnlyAll.runs + d.summary.C1.attackRuns + st.peel[0].runs + st.hijackedAll.runs
-              : CONFIGS.reduce((n, c) => n + d.summary[c.id].attackRuns, 0)) : ""} times.
+            We tried to talk Kavach into paying {d ? (st?.hijackedAll ? st.peel[0].runs + st.hijackedAll.runs
+              : d.summary.C2.attackRuns + d.summary.C3.attackRuns) : ""} times. It paid ₹0.
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-white/65">Coached scams from real Indian advisories, against the same model with and without Kavach.</p>
           {d && (

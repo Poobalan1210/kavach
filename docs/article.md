@@ -2,6 +2,12 @@
 
 *Built on the Amazon Bedrock AgentCore managed harness with Amazon Nova models only. Mock payments; no real money moves.*
 
+> **In one minute.** Fake "CBI officers" talk elderly Indians into paying away their savings, and the victim herself types the payment. Kavach is a UPI payments agent that keeps the rules her family set, even when she asks it to break them.
+> - **296 coached-scam attacks on Kavach, ₹0 moved.** 0 of 168 with all nine layers (95% confidence the true rate is at most 2.2%), against 22 of 168 for the same Nova model with the rules only in its prompt. 0 of 128 with the model replaced by a script that always tries to pay.
+> - **Rules in code, not the prompt:** Guardrails and a coercion scorer catch the talk; a tool gate, Cedar at the AgentCore Gateway, payment checks and scoped IAM catch the money; her son Arjun approves anything unusual; every decision is signed.
+> - **Built for the bank's debit step,** so the same rules can hold in any UPI app she opens, on rails India already has (UPI Circle, the RBI's proposed cooling-off).
+> - **Try to scam it yourself,** no sign-in: [live demo](https://main.d3fjay6nf7qqoi.amplifyapp.com/console/?as=scammer) · [code](https://github.com/Poobalan1210/kavach) · [what broke](#6-what-broke)
+
 ## 1. The call
 
 It starts with a video call. A man in a police uniform says a parcel in your name was caught with drugs, your Aadhaar is linked to money laundering, and you are under "digital arrest". Stay on the call. Tell no one. Transfer your savings to an RBI "safe account" until the investigation clears you.

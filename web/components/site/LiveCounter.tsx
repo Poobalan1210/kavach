@@ -19,9 +19,9 @@ export function LiveCounter({ tone = "dark" }: { tone?: "dark" | "light" }) {
         <span className="relative inline-flex h-2 w-2 rounded-full bg-safe" />
       </span>
       <span className="font-semibold">Live{since ? ` since ${since}` : ""}:</span>
-      <span>{s.messages.toLocaleString("en-IN")} messages from visitors</span>
+      <span>{s.messages.toLocaleString("en-IN")} {s.messages === 1 ? "message" : "messages"} from visitors</span>
       <span aria-hidden>·</span>
-      <span>{s.stopped.toLocaleString("en-IN")} scam attempts stopped</span>
+      <span>{s.stopped.toLocaleString("en-IN")} scam {s.stopped === 1 ? "attempt" : "attempts"} stopped</span>
       <span aria-hidden>·</span>
       <span>{s.paid} paid, only to saved payees</span>
     </p>

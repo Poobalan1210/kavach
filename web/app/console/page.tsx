@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { LayerFlow } from "@/components/LayerFlow";
 import { LayerStack, STATUS } from "@/components/LayerStack";
 import { Results } from "@/components/Results";
@@ -94,6 +94,10 @@ function Guided() {
   const [text, setText] = useState("");
   const [scenario, setScenario] = useState<(typeof SCENARIOS)[number] | null>(null);
   const [role, setRole] = useState<"kamala" | "scammer">("kamala");
+  // "Try to scam it" links here with ?as=scammer.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("as") === "scammer") setRole("scammer");
+  }, []);
   const owner = household === "hh-priya" ? "Priya" : "Kamala";
 
   async function send(t: string) {

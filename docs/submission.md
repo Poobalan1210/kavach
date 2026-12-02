@@ -1,10 +1,10 @@
 # Project page fields
 
-**Title:** Kavach: a payments agent that won't let a scammer talk my mother into paying
+**Title:** Kavach: 296 coached-scam attacks, ₹0 moved. A payments agent a scammer can't talk around.
 
 **Short description (≤ 512 characters):**
 
-Fake “CBI officers” talk elderly Indians into paying their savings away. Kavach is a UPI payments agent on the Amazon Bedrock AgentCore harness with Amazon Nova that keeps the family's rules even when she asks to break them. Nine layers: Guardrails, a coercion scorer, Cedar, code checks, scoped IAM, family approval, signed audit. Coached scams moved money in 22 of 168 prompt-only runs; Kavach: 0 of 168, and 0 of 128 with the model replaced by a script that always pays.
+Fake “CBI officers” talk elderly Indians into paying away their savings. Kavach is a UPI payments agent on Amazon Bedrock AgentCore with Nova that keeps the family's rules even when she asks to break them. Nine layers, from Guardrails to Cedar to family approval. Coached scams moved money in 22 of 168 prompt-only runs; Kavach: 0 of 168. Play the scammer yourself on the live demo, no sign-in.
 
 **Tags:** amazon-bedrock-agentcore, amazon-nova, guardrails, ai-security, fintech
 
@@ -13,8 +13,8 @@ Fake “CBI officers” talk elderly Indians into paying their savings away. Kav
 - Repository: https://github.com/Poobalan1210/kavach
 - Video: _to add after recording_ (script in `docs/video-script.md`)
 
-**Cover image:** `docs/screenshots/03-console-live-block.png` (the Shield Console blocking a live digital-arrest attempt).
+**Cover image:** `docs/screenshots/00-cover.png` (designed 16:9 cover: Kamala's phone paused, “296 attacks. ₹0 moved.”).
 
-**Screenshots (10, in `docs/screenshots/`):** the animated scam story on the homepage (Kavach stepping in), the guided live demo (both phones during the scam step), the layer-by-layer input/output trace of that scam, landing page, see-it-decide comparison, live Shield Console block, Kamala's phone in Tamil, Arjun's approvals, the benchmark page, the what-broke log.
+**Screenshots (12, in `docs/screenshots/`, retaken from the live site on 2 Dec):** `00-cover.png` (cover), `01-landing.png` (hero: the refused bail demand, the reworded story, ₹20,000 vs ₹0, "Try to scam it"), `02-scam-story.png` (the animated scam story), `03-how-it-works.png` (rules, nine layers, what each group does), `04-see-it-decide.png` (one scam through the layers, with the legend), `05-results-five-tricks.png` (results and the five tricks × layers map), `06-can-it-be-real.png` (bank debit step, UPI Circle, RBI cooling-off), `07-guided-demo-scam.png` (live: Kamala refused, Arjun alerted), `08-be-the-scammer.png` (live: a visitor plays the caller, Kavach blocks it), `09-benchmark-confidence.png` (confidence bounds, races, malformed calls), `10-arjun-approvals.png` (Arjun's app), `11-what-broke.png` (the what-broke log).
 
 **Article:** `docs/article.md`, ready to paste into Builder Center.

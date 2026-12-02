@@ -129,7 +129,7 @@ export default function GuidedDemo() {
               <p className="mt-1 text-white/60">Each step is a real message to the live Kavach. Watch Kamala's phone and her son Arjun's, side by side.</p>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <LiveCounter />
-                <a href="/console/" className="text-sm font-semibold text-sky hover:underline">Or be the scammer yourself →</a>
+                <a href="/console/?as=scammer" className="text-sm font-semibold text-sky hover:underline">Or be the scammer yourself →</a>
               </div>
             </div>
             <div className="glass flex rounded-full p-1 text-sm font-semibold" role="group" aria-label="Kamala's language">

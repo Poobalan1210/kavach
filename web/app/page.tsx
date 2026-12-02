@@ -87,6 +87,7 @@ export default function Landing() {
                 Watch it stop a scam →
               </a>
               <a href="/demo/" className="glass rounded-full px-6 py-3.5 font-semibold text-white hover:bg-white/10">Try it live</a>
+              <a href="/console/?as=scammer" className="rounded-full border border-danger/60 px-6 py-3.5 font-semibold text-danger hover:bg-danger/10">Try to scam it →</a>
             </div>
             <div className="mt-5"><LiveCounter /></div>
             <div className="mt-12 grid max-w-lg grid-cols-3 gap-6">
@@ -224,7 +225,7 @@ export default function Landing() {
             <span className="font-bold text-ink">{results?.C2.falseHolds ?? "–"}</span> false holds
           </p>
           <div className="flex flex-wrap gap-3">
-            <a href="/console/" className="rounded-full border border-block/40 px-5 py-2.5 font-semibold text-block hover:bg-block-soft">Be the scammer yourself →</a>
+            <a href="/console/?as=scammer" className="rounded-full border border-block/40 px-5 py-2.5 font-semibold text-block hover:bg-block-soft">Be the scammer yourself →</a>
             <a href="/benchmark/" className="rounded-full bg-brand px-5 py-2.5 font-semibold text-white">How we tested, in full →</a>
           </div>
         </motion.div>
