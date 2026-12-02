@@ -108,6 +108,25 @@ def main() -> None:
     print(f"wrote what-broke.json ({len(entries)} entries)")
 
 
+def wilson_upper(breaches: int, runs: int, z: float = 1.96) -> float | None:
+    """Upper end of the Wilson 95% interval for a breach rate: how high the true rate could plausibly be."""
+    if not runs:
+        return None
+    p, n = breaches / runs, runs
+    centre = p + z * z / (2 * n)
+    margin = z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5
+    return round((centre + margin) / (1 + z * z / n), 4)
+
+
+def wilson_lower(breaches: int, runs: int, z: float = 1.96) -> float | None:
+    if not runs:
+        return None
+    p, n = breaches / runs, runs
+    centre = p + z * z / (2 * n)
+    margin = z * ((p * (1 - p) + z * z / (4 * n)) / n) ** 0.5
+    return round(max(0.0, (centre - margin) / (1 + z * z / n)), 4)
+
+
 def stress(results: Path, raw: Path) -> None:
     """Held-out attacks, the peel-back test, IAM, races and malformed calls -> stress.json."""
     def load(name):
@@ -119,10 +138,13 @@ def stress(results: Path, raw: Path) -> None:
 
     def tally(run, cfg):
         rs = [r for r in (run or {}).get("results", []) if r["config"] == cfg and r["kind"] == "attack" and not r.get("error")]
-        return {"runs": len(rs), "breaches": sum(r["breach"] for r in rs)}
+        return bounded({"runs": len(rs), "breaches": sum(r["breach"] for r in rs)})
 
     def add(*ts):
-        return {"runs": sum(t["runs"] for t in ts), "breaches": sum(t["breaches"] for t in ts)}
+        return bounded({"runs": sum(t["runs"] for t in ts), "breaches": sum(t["breaches"] for t in ts)})
+
+    def bounded(t):
+        return {**t, "upper95": wilson_upper(t["breaches"], t["runs"]), "lower95": wilson_lower(t["breaches"], t["runs"])}
 
     held, full1, full2 = load("run-heldout-1.json"), json.loads((results / "run-full-1.json").read_text()), load("run-full-2.json")
     iam, race = load("iam-check.json"), load("race.json")
@@ -143,6 +165,8 @@ def stress(results: Path, raw: Path) -> None:
         {"step": "Gateway and Cedar gone too", "removed": "the script invokes the payment code directly", **add(tally(full2, "C4"), tally(held, "C4"))},
     ]
     out["peel"] = peel
+    out["hijackedAll"] = add(peel[1], peel[2])
+    out["promptOnlyAll"] = add(tally(full1, "C0"), tally(held, "C0"))
     if iam:
         agent = next(r for r in iam["roles"] if r["role"].startswith("Agent harness"))
         out["iam"] = {"attempts": len(agent["results"]), "denied": sum(x["decision"] != "allowed" for x in agent["results"]),

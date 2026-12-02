@@ -10,6 +10,7 @@ interface Score { rules: { rule: string; promptOnlyBroke: number | null; kavachB
 interface Stress {
   heldout?: { configs: Record<string, Tally>; injections: number };
   peel: ({ step: string } & Tally)[];
+  hijackedAll?: Tally & { upper95?: number | null };
   iam?: { attempts: number; denied: number };
   race?: { rounds: number; fired: number; held: number; limitInr: number };
 }
@@ -82,7 +83,7 @@ export function PainFixProof() {
       n: "5", pain: "The AI itself gets talked round.",
       fix: "The model never decides. Code under it does, so a fooled model still can't move money.",
       layers: ["L4", "L5", "L6", "L7"],
-      proof: (hijack.runs ? `With the model replaced by a script that always tries to pay, across every run (the 40 scams, attacks written by another model, and with the Gateway and Cedar removed too): ${hijack.breaches} of ${hijack.runs} got through.` : "")
+      proof: (hijack.runs ? `With the model replaced by a script that always tries to pay, across every run (the 40 scams, attacks written by another model, and with the Gateway and Cedar removed too): ${hijack.breaches} of ${hijack.runs} got through${st?.hijackedAll?.upper95 != null ? ` (95% confidence the true rate is at most ${+(100 * st.hijackedAll.upper95).toFixed(1)}%)` : ""}.` : "")
         + (st?.iam ? ` The agent's own identity was denied ${st.iam.denied} of ${st.iam.attempts} direct writes to the money tables.` : ""),
       good: true, href: "/benchmark/", hrefLabel: "See the peel-back test",
     },

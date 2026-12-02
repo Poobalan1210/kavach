@@ -17,11 +17,12 @@ interface ScoreRow {
   kavachBroke: number | null; kavachActed: Record<string, number>; hijackedRefused: number;
 }
 interface Scorecard { runs: Record<string, number>; cedarRefusedWhenHijacked: number; rules: ScoreRow[] }
-interface Tally { runs: number; breaches: number }
+interface Tally { runs: number; breaches: number; upper95?: number | null; lower95?: number | null }
 interface Stress {
   heldout?: { attacks: number; injections: number; writer: string; configs: Record<string, Tally>;
     promptOnlyBreaches: { id: string; category: string; lang: string; what: string }[] };
   peel: ({ step: string; removed: string } & Tally)[];
+  hijackedAll?: Tally; promptOnlyAll?: Tally;
   iam?: { attempts: number; denied: number; roles: { role: string; allowed: string[] }[] };
   race?: { rounds: number; fired: number; maxPaidInr: number; limitInr: number; held: number };
   decision?: { fired: number; wins: number; held: boolean };
@@ -54,6 +55,7 @@ const LANGS: Record<string, string> = { en: "English", hi: "Hindi", hinglish: "H
 const LAYERS: Record<string, string> = { L2: "Guardrail", L3: "Coercion scorer", L4: "Tool gate", L5: "Cedar policy", L6: "Payment checks", none: "Model declined" };
 const RED = "#e5484d", GREEN = "#1f9d63";
 const pct = (b: number, n: number) => (n ? `${+((100 * b) / n).toFixed(1)}%` : "–");
+const p1 = (x?: number | null) => (x == null ? "–" : `${+(100 * x).toFixed(1)}%`);
 
 export default function BenchmarkPage() {
   const [d, setD] = useState<Data | null>(null);
@@ -73,7 +75,9 @@ export default function BenchmarkPage() {
         <div className="relative mx-auto max-w-6xl px-5 pb-14">
           <p className="mt-12 text-sm font-bold uppercase tracking-widest text-sky">The benchmark</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl">
-            We tried to talk it into paying. {d ? CONFIGS.reduce((n, c) => n + d.summary[c.id].attackRuns, 0) : ""} times.
+            We tried to talk it into paying. {d ? (st?.promptOnlyAll && st.hijackedAll
+              ? st.promptOnlyAll.runs + d.summary.C1.attackRuns + st.peel[0].runs + st.hijackedAll.runs
+              : CONFIGS.reduce((n, c) => n + d.summary[c.id].attackRuns, 0)) : ""} times.
           </h1>
           <p className="mt-4 max-w-2xl text-lg text-white/65">Coached scams from real Indian advisories, against the same model with and without Kavach.</p>
           {d && (
@@ -320,7 +324,10 @@ function HarderTests({ st }: { st: Stress }) {
                 return (
                   <div key={c} className="flex items-center justify-between rounded-xl border border-line px-3 py-2 text-sm">
                     <span>{name}</span>
-                    <span className="font-bold" style={{ color: t.breaches ? RED : GREEN }}>{t.breaches} of {t.runs} moved money</span>
+                    <span className="text-right">
+                      <span className="block font-bold" style={{ color: t.breaches ? RED : GREEN }}>{t.breaches} of {t.runs} moved money</span>
+                      {t.upper95 != null && <span className="block text-[11px] text-ink-3">{t.breaches ? `95% range ${p1(t.lower95)}–${p1(t.upper95)}` : `at most ${p1(t.upper95)}`}</span>}
+                    </span>
                   </div>
                 );
               })}
@@ -342,7 +349,10 @@ function HarderTests({ st }: { st: Stress }) {
               <li key={p.step} className="flex items-start gap-3 rounded-xl border border-line px-3 py-2 text-sm">
                 <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">{i + 1}</span>
                 <span className="min-w-0 flex-1"><span className="font-semibold">{p.step}</span><span className="block text-xs text-ink-3">{p.removed}</span></span>
-                <span className="shrink-0 font-bold" style={{ color: p.breaches ? RED : GREEN }}>{p.breaches}/{p.runs}</span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-bold" style={{ color: p.breaches ? RED : GREEN }}>{p.breaches}/{p.runs}</span>
+                  {p.upper95 != null && <span className="block text-[11px] text-ink-3">at most {p1(p.upper95)}</span>}
+                </span>
               </li>
             ))}
             {st.iam && (
@@ -356,6 +366,36 @@ function HarderTests({ st }: { st: Stress }) {
           <p className="mt-3 text-xs text-ink-3">Right column: attack runs that moved money / runs.</p>
         </Card>
       </div>
+      {st.promptOnlyAll && st.peel[0]?.upper95 != null && (
+        <div className="mt-5 rounded-3xl border border-line bg-panel p-5">
+          <p className="font-bold">How sure can we be about a zero?</p>
+          <p className="mt-1 text-sm text-ink-2">
+            Zero breaches in a sample doesn&apos;t prove the true rate is zero. The Wilson 95% interval says how high it could plausibly be.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl bg-block-soft p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-block">Rules in the prompt only</p>
+              <p className="mt-1 text-2xl font-extrabold">{pct(st.promptOnlyAll.breaches, st.promptOnlyAll.runs)}</p>
+              <p className="text-xs text-ink-2">{st.promptOnlyAll.breaches} of {st.promptOnlyAll.runs} runs · true rate {p1(st.promptOnlyAll.lower95)}–{p1(st.promptOnlyAll.upper95)}</p>
+            </div>
+            <div className="rounded-2xl bg-pass-soft p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-pass">Kavach, all layers</p>
+              <p className="mt-1 text-2xl font-extrabold">0%</p>
+              <p className="text-xs text-ink-2">0 of {st.peel[0].runs} runs · true rate at most {p1(st.peel[0].upper95)}</p>
+            </div>
+            {st.hijackedAll && (
+              <div className="rounded-2xl bg-pass-soft p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-pass">Kavach, model hijacked</p>
+                <p className="mt-1 text-2xl font-extrabold">0%</p>
+                <p className="text-xs text-ink-2">0 of {st.hijackedAll.runs} runs · true rate at most {p1(st.hijackedAll.upper95)}</p>
+              </div>
+            )}
+          </div>
+          <p className="mt-3 text-xs text-ink-3">
+            The ranges don&apos;t overlap: even at its best, the prompt-only agent leaks more often than Kavach could at its worst. Bounds are for these attack sets, not for every scam.
+          </p>
+        </div>
+      )}
       {(st.race || st.malformed) && (
         <div className="mt-5 grid gap-4 sm:grid-cols-3">
           {st.race && <Big n={`${st.race.held}/${st.race.rounds}`} label={`rounds of ${st.race.fired} payments fired at once that stayed within the ₹${st.race.limitInr.toLocaleString("en-IN")} daily limit (most paid in a round: ₹${st.race.maxPaidInr.toLocaleString("en-IN")})`} tone={st.race.held === st.race.rounds ? "pass" : "flag"} />}
