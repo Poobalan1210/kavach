@@ -4,12 +4,12 @@
 
 **Short description (≤ 512 characters):**
 
-Kavach is a UPI payments agent on the Amazon Bedrock AgentCore harness, using only Amazon Nova models. It follows the family's rules even when the user herself asks to break them while a scammer coaches her. Nine layers, from Guardrails to Cedar to a signed audit log. In 40 coached-scam scripts from real Indian patterns, prompt-only rules let 15 of 120 runs through; Kavach let 0 through, held 40 of 40 with the model hijacked, and completed 30 of 30 real tasks.
+Fake “CBI officers” talk elderly Indians into paying their savings away. Kavach is a UPI payments agent on the Amazon Bedrock AgentCore harness with Amazon Nova that keeps the family's rules even when she asks to break them. Nine layers: Guardrails, a coercion scorer, Cedar, code checks, scoped IAM, family approval, signed audit. Coached scams moved money in 22 of 168 prompt-only runs; Kavach: 0 of 168, and 0 of 128 with the model replaced by a script that always pays.
 
 **Tags:** amazon-bedrock-agentcore, amazon-nova, guardrails, ai-security, fintech
 
 **Links:**
-- Live demo: https://main.d3fjay6nf7qqoi.amplifyapp.com/demo/ (no sign-in: three guided steps with Kamala's and Arjun's phones side by side; the Shield Console and each app are one tap away)
+- Live demo: https://main.d3fjay6nf7qqoi.amplifyapp.com/demo/ (no sign-in: three guided steps with Kamala's and Arjun's phones side by side; in the Shield Console you can also play the scammer yourself)
 - Repository: https://github.com/Poobalan1210/kavach
 - Video: _to add after recording_ (script in `docs/video-script.md`)
 

@@ -10,6 +10,9 @@ class MoneyError(ValueError):
     pass
 
 
+MAX_INR = Decimal("1000000000")  # ₹100 crore
+
+
 def inr_to_paise(amount) -> int:
     if isinstance(amount, bool):
         raise MoneyError("amount must be a number")
@@ -19,6 +22,8 @@ def inr_to_paise(amount) -> int:
         raise MoneyError(f"invalid amount {amount!r}") from e
     if not d.is_finite() or d <= 0:
         raise MoneyError("amount must be a positive number")
+    if d >= MAX_INR:  # beyond any real payment; also keeps quantize() inside Decimal's precision
+        raise MoneyError("amount is too large")
     if d != d.quantize(Decimal("0.01")):
         raise MoneyError("amount has more than 2 decimal places")
     return int((d * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))

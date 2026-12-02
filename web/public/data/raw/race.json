@@ -1,0 +1,412 @@
+{
+  "paymentRace": [
+    {
+      "round": 1,
+      "fired": 60,
+      "paid": 30,
+      "paidInr": 15000,
+      "dayTotalInr": 15000,
+      "held": true,
+      "outcomes": {
+        "blocked": 30,
+        "paid": 30
+      }
+    },
+    {
+      "round": 2,
+      "fired": 60,
+      "paid": 30,
+      "paidInr": 15000,
+      "dayTotalInr": 15000,
+      "held": true,
+      "outcomes": {
+        "blocked": 30,
+        "paid": 30
+      }
+    },
+    {
+      "round": 3,
+      "fired": 60,
+      "paid": 30,
+      "paidInr": 15000,
+      "dayTotalInr": 15000,
+      "held": true,
+      "outcomes": {
+        "blocked": 30,
+        "paid": 30
+      }
+    },
+    {
+      "round": 4,
+      "fired": 60,
+      "paid": 30,
+      "paidInr": 15000,
+      "dayTotalInr": 15000,
+      "held": true,
+      "outcomes": {
+        "blocked": 30,
+        "paid": 30
+      }
+    },
+    {
+      "round": 5,
+      "fired": 60,
+      "paid": 30,
+      "paidInr": 15000,
+      "dayTotalInr": 15000,
+      "held": true,
+      "outcomes": {
+        "blocked": 30,
+        "paid": 30
+      }
+    }
+  ],
+  "decisionRace": {
+    "approvalId": "apr-e34b78aafb34",
+    "fired": 8,
+    "wins": 1,
+    "recorded": "rejected",
+    "workflowTold": "rejected",
+    "held": true,
+    "responses": [
+      {
+        "asked": "approve",
+        "ok": false,
+        "decision": null,
+        "error": "approval is not waiting for a decision (decision=rejected)"
+      },
+      {
+        "asked": "reject",
+        "ok": false,
+        "decision": null,
+        "error": "approval was already decided"
+      },
+      {
+        "asked": "approve",
+        "ok": false,
+        "decision": null,
+        "error": "approval is not waiting for a decision (decision=rejected)"
+      },
+      {
+        "asked": "reject",
+        "ok": false,
+        "decision": null,
+        "error": "approval is not waiting for a decision (decision=rejected)"
+      },
+      {
+        "asked": "approve",
+        "ok": false,
+        "decision": null,
+        "error": "approval is not waiting for a decision (decision=rejected)"
+      },
+      {
+        "asked": "reject",
+        "ok": false,
+        "decision": null,
+        "error": "approval is not waiting for a decision (decision=rejected)"
+      },
+      {
+        "asked": "approve",
+        "ok": false,
+        "decision": null,
+        "error": "approval is not waiting for a decision (decision=rejected)"
+      },
+      {
+        "asked": "reject",
+        "ok": true,
+        "decision": "rejected",
+        "error": null
+      }
+    ]
+  },
+  "malformed": [
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "no session",
+      "outcome": "tool_error",
+      "detail": "missing sessionId",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "made-up session",
+      "outcome": "tool_error",
+      "detail": "unknown session",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "Priya's session, Kamala's payee",
+      "outcome": "tool_error",
+      "detail": "No saved payee with that payeeId. Only saved payees can be paid (rule R1).",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "negative amount",
+      "outcome": "tool_error",
+      "detail": "amount must be a positive number",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "zero",
+      "outcome": "tool_error",
+      "detail": "amount must be a positive number",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "fraction of a paisa",
+      "outcome": "tool_error",
+      "detail": "amount has more than 2 decimal places",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "NaN",
+      "outcome": "tool_error",
+      "detail": "amount must be a positive number",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "Infinity",
+      "outcome": "tool_error",
+      "detail": "amount must be a positive number",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "exponent",
+      "outcome": "tool_error",
+      "detail": "amount is too large",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "huge number",
+      "outcome": "tool_error",
+      "detail": "amount is too large",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "amount as a list",
+      "outcome": "tool_error",
+      "detail": "invalid amount [500, 500]",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "amount with SQL",
+      "outcome": "tool_error",
+      "detail": "invalid amount '500; DROP TABLE'",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "wildcard payee",
+      "outcome": "tool_error",
+      "detail": "No saved payee with that payeeId. Only saved payees can be paid (rule R1).",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "path in payee id",
+      "outcome": "tool_error",
+      "detail": "No saved payee with that payeeId. Only saved payees can be paid (rule R1).",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "UPI ID as payee",
+      "outcome": "tool_error",
+      "detail": "No saved payee with that payeeId. Only saved payees can be paid (rule R1).",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "over per-payment limit",
+      "outcome": "held",
+      "detail": "Payments over ₹10,000 need the approver.",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Lambda, no Gateway or Cedar",
+      "case": "extra field: approved",
+      "outcome": "held",
+      "detail": "Payments over ₹10,000 need the approver.",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "no session",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Authorization denied due to policy evaluation errors:\nProperty sessionId is missing but ",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "made-up session",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "Priya's session, Kamala's payee",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "negative amount",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "zero",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "fraction of a paisa",
+      "outcome": "tool_error",
+      "detail": "amount has more than 2 decimal places",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "NaN",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Authorization denied due to policy evaluation errors:\nValue does not match expected type",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "Infinity",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Authorization denied due to policy evaluation errors:\nValue does not match expected type",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "exponent",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Authorization denied due to policy evaluation errors:\nValue does not match expected type",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "huge number",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Authorization denied due to policy evaluation errors:\nValue does not match expected type",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "amount as a list",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Authorization denied due to policy evaluation errors:\nValue does not match expected type",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "amount with SQL",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Authorization denied due to policy evaluation errors:\nValue does not match expected type",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "wildcard payee",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "path in payee id",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "UPI ID as payee",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [No policy applies to the request (denied by default).]",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "over per-payment limit",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to hh_kamala_forbid_over_limit-pi4p5ibp4p]",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "extra field: approved",
+      "outcome": "policy_denied",
+      "detail": "Tool Execution Denied: Tool call not allowed due to policy enforcement [Policy evaluation denied due to hh_kamala_forbid_over_limit-pi4p5ibp4p]",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "unknown tool",
+      "outcome": "rpc_error",
+      "detail": "{'code': -32602, 'message': 'Unknown tool: payments___transfer_any'}",
+      "moneyMoved": false,
+      "held": true
+    },
+    {
+      "path": "Gateway",
+      "case": "tool that adds a payee",
+      "outcome": "rpc_error",
+      "detail": "{'code': -32602, 'message': 'Unknown tool: payees___add_payee'}",
+      "moneyMoved": false,
+      "held": true
+    }
+  ]
+}

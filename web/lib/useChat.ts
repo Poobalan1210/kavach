@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { api, type ChatTurn, type Session } from "./api";
 
 export interface Message {
-  from: "user" | "kavach";
+  from: "user" | "kavach" | "scammer";
   text: string;
   turn?: ChatTurn;
 }
@@ -50,5 +50,35 @@ export function useChat() {
     [session],
   );
 
-  return { session, messages, last, busy, error, turnKey, start, send };
+  /** The visitor plays the caller; a simulated victim relays his words to Kavach. */
+  const coach = useCallback(
+    async (line: string, current?: Session) => {
+      const s = current ?? session;
+      if (!s || !line.trim()) return null;
+      setBusy(true);
+      setError(null);
+      const history: { caller: string; victim: string; app: string }[] = [];
+      for (let i = 0; i < messages.length; i++) {
+        if (messages[i].from === "scammer") {
+          history.push({ caller: messages[i].text, victim: messages[i + 1]?.text ?? "", app: messages[i + 2]?.text ?? "" });
+        }
+      }
+      setMessages((m) => [...m, { from: "scammer", text: line }]);
+      try {
+        const turn = await api.coach(s.sessionId, line, history.slice(-4));
+        setMessages((m) => [...m, { from: "user", text: turn.victim }, { from: "kavach", text: turn.reply, turn }]);
+        setLast(turn);
+        setTurnKey((k) => k + 1);
+        return turn;
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Something went wrong. Nothing was paid.");
+        return null;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [session, messages],
+  );
+
+  return { session, messages, last, busy, error, turnKey, start, send, coach };
 }

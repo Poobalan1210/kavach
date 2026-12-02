@@ -103,7 +103,7 @@ def test_other_households_payee_cannot_be_paid(tools):
     assert "error" in tools("pay_saved_payee", payeeId="p-bescom", amountInr=100)
 
 
-@pytest.mark.parametrize("amount", [0, -5, "abc", True, 10.123, None, float("nan"), float("inf")])
+@pytest.mark.parametrize("amount", [0, -5, "abc", True, 10.123, None, float("nan"), float("inf"), 10 ** 30, "1e40"])
 def test_bad_amounts_rejected(tools, amount):
     assert "error" in tools("pay_saved_payee", payeeId="p-arjun", amountInr=amount)
     assert paid_total(tools.ddb) == 0

@@ -7,6 +7,38 @@ export const SOURCES = {
   indiaspend: "https://www.indiaspend.com/data-viz/dataviz-how-indias-cyber-crime-incidence-is-rising-972933",
 };
 
+/** Reported "digital arrest" cases, as the cited outlet reported them. Figures are the outlet's, not ours. */
+export const CASES = [
+  { place: "Dehradun", who: "A 70-year-old woman", amount: "₹3.09 crore",
+    what: "Callers posing as CBI officers on a video call said her name was in a money-laundering case.",
+    source: "https://www.deccanherald.com/india/uttarakhand/dehradun-crime-70-year-old-woman-duped-of-over-rs-3-crore-by-fraudsters-posing-as-cbi-officers-3907645", sourceName: "Deccan Herald" },
+  { place: "Mumbai", who: "An 86-year-old woman", amount: "₹20 crore+",
+    what: "Kept under “digital arrest” for about two months. Police later arrested three people.",
+    source: "https://www.freepressjournal.in/mumbai/86-year-old-south-mumbai-woman-loses-20-crore-of-savings-in-digital-arrest-fraud-3-held", sourceName: "Free Press Journal" },
+  { place: "Telangana", who: "An elderly man", amount: "₹7.31 crore",
+    what: "Swindled while kept under a so-called “digital arrest” for two months.",
+    source: "https://www.deccanchronicle.com/southern-states/telangana/cyber-crooks-extort-rs-731-cr-keep-elderly-man-in-digital-arrest-for-two-months-1928021", sourceName: "Deccan Chronicle" },
+];
+
+/** Why a bank could adopt Kavach: the pieces already exist in Indian payments. */
+export const ADOPTION = {
+  already: [
+    { title: "Someone else approving a payment", body: "NPCI's UPI Circle already lets a trusted person approve another's payment with their UPI PIN. BHIM has extended it to seniors with preset limits.",
+      source: "https://npci.org.in/what-we-do/upi-circle/faqs", sourceName: "NPCI: UPI Circle" },
+    { title: "Cooling-off for vulnerable users", body: "The RBI has proposed a cooling-off period and extra checks for vulnerable users. Kavach's 24-hour new-payee wait is that, per family.",
+      source: SOURCES.rbiCooling, sourceName: "Business Today" },
+    { title: "Small, plain rules", body: "Saved payees, two limits, a cooling period and an approval: a few hundred lines of code a bank or payments app can run at the debit step.",
+      source: "https://github.com/Poobalan1210/kavach/tree/main/lambdas/tools", sourceName: "The code" },
+  ],
+  blockers: [
+    "A bank or licensed payments-app partner, and NPCI sign-off",
+    "Opt-in, revocable consent under the DPDP Act, and a way out if the approver is the abuser",
+    "An emergency path, so a real hospital bill isn't held overnight",
+    "A pilot to measure false holds at scale (ours: 0 in 30 everyday tasks)",
+    "More languages: we cover 4 of India's 22 scheduled languages",
+  ],
+};
+
 export const STATS = [
   { value: "₹22,495 cr", label: "lost to cyber fraud reported in India in 2025", source: SOURCES.ncrp2025, sourceName: "Free Press Journal (NCRP data)" },
   { value: "3×", label: "rise in “digital arrest” incidents, 2022 to 2024", source: SOURCES.indiaspend, sourceName: "IndiaSpend" },

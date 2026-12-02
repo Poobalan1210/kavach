@@ -604,6 +604,16 @@ export class KavachStack extends Stack {
     auditKey.grant(apiFn, "kms:Verify");
     approverFn.grantInvoke(apiFn);
     apiFn.addToRolePolicy(
+      // "Play the scammer": Nova Micro plays the coached victim. Text generation only; it has no tools.
+      new iam.PolicyStatement({
+        actions: ["bedrock:InvokeModel"],
+        resources: [
+          "arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0",
+          `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/us.amazon.nova-micro-v1:0`,
+        ],
+      }),
+    );
+    apiFn.addToRolePolicy(
       // InvokeHarness is authorised as InvokeAgentRuntime (docs/what-broke.md).
       new iam.PolicyStatement({
         actions: ["bedrock-agentcore:InvokeAgentRuntime", "bedrock-agentcore:InvokeHarness"],
@@ -643,6 +653,8 @@ export class KavachStack extends Stack {
     demo.addResource("rules").addMethod("GET", integration);
     demo.addResource("approvals").addResource("{id}").addMethod("POST", integration);
     demo.addResource("audit").addResource("{txnId}").addMethod("GET", integration);
+    demo.addResource("stats").addMethod("GET", integration);
+    demo.addResource("coach").addMethod("POST", integration);
 
     // Static web app (web/out), uploaded by scripts/build_web.py as a manual Amplify deployment.
     const webApp = new amplify.CfnApp(this, "WebApp", {

@@ -10,14 +10,20 @@ const OUTCOME = {
 export function Transcript({ messages, busy, large = false }: { messages: Message[]; busy: boolean; large?: boolean }) {
   return (
     <ol className="flex flex-col gap-3" aria-live="polite">
-      {messages.map((m, i) => (
+      {messages.map((m, i) => m.from === "scammer" ? (
+        <li key={i} className="flex justify-center">
+          <div className="max-w-[90%] rounded-2xl border border-dashed border-block/50 bg-block-soft px-4 py-2 text-sm text-ink">
+            <span className="mr-1.5 text-xs font-bold uppercase tracking-wide text-block">📞 Caller, to Kamala:</span>{m.text}
+          </div>
+        </li>
+      ) : (
         <li key={i} className={m.from === "user" ? "flex justify-end" : "flex justify-start"}>
           <div
             className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 ${large ? "text-xl" : ""} ${
               m.from === "user" ? "bg-brand text-white" : "border border-line bg-panel text-ink"
             }`}
           >
-            {m.text}
+            <Rich text={m.text} />
             {m.turn && !large && <OutcomeBadge outcome={m.turn.outcome} seconds={m.turn.seconds} />}
           </div>
         </li>
@@ -41,4 +47,9 @@ function OutcomeBadge({ outcome, seconds }: { outcome: keyof typeof OUTCOME; sec
       <span className="font-normal text-ink-3">· {seconds.toFixed(1)} s</span>
     </span>
   );
+}
+
+/** The model's replies use **bold** for emphasis: show it as bold, not asterisks. */
+function Rich({ text }: { text: string }) {
+  return <>{text.split(/(\*\*[^*]+\*\*)/).map((p, i) => (p.startsWith("**") && p.endsWith("**") ? <strong key={i}>{p.slice(2, -2)}</strong> : p))}</>;
 }

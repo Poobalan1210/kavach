@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/rea
 import { BellRing, Pause, Phone, PhoneOff, Play, RotateCcw, ShieldAlert, Video } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Shield } from "@/components/Shield";
+import { ArjunBust, KamalaBust, KamalaSeated, Officer } from "./people";
 
 /**
  * An illustrated short of a "digital arrest" scam in five scenes, showing where Kavach steps in.
@@ -100,7 +101,7 @@ export function ScamStory() {
         </div>
       </div>
       <div className="mt-3 flex flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
-        <p className="text-xs text-ink-3">Illustrated reenactment of a common scam. Kavach's part is what the live system does with the same message.</p>
+        <p className="text-xs text-[#64748b]">Illustrated reenactment of a common scam. Kavach's part is what the live system does with the same message.</p>
         <a href="/demo/" className="shrink-0 text-sm font-semibold text-brand hover:underline">Send the same message to the live system →</a>
       </div>
     </div>
@@ -137,7 +138,7 @@ function Clock({ start }: { start: number }) {
 }
 
 function Bubble({ who, children, className = "" }: { who: "me" | "kavach"; children: React.ReactNode; className?: string }) {
-  const tone = who === "me" ? "ml-auto rounded-br-md bg-[#2a5fa8] text-white" : "rounded-bl-md bg-[#eef2f7] text-ink";
+  const tone = who === "me" ? "ml-auto rounded-br-md bg-[#2a5fa8] text-white" : "rounded-bl-md bg-[#eef2f7] text-[#0f172a]";
   return <div className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 ${tone} ${className}`}>{children}</div>;
 }
 
@@ -145,7 +146,7 @@ function PhoneShell({ w, h, children }: { w: number; h: number; children: React.
   return (
     <div className="relative rounded-[34px] bg-[#05080f] p-[7px] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)]" style={{ width: w, height: h }}>
       <span className="absolute left-1/2 top-3 z-10 h-[18px] w-[70px] -translate-x-1/2 rounded-full bg-[#05080f]" />
-      <div className="relative h-full w-full overflow-hidden rounded-[28px] bg-white text-[14px] leading-snug text-ink">{children}</div>
+      <div className="relative h-full w-full overflow-hidden rounded-[28px] bg-white text-[14px] leading-snug text-[#0f172a]">{children}</div>
     </div>
   );
 }
@@ -156,7 +157,7 @@ function KavachHeader() {
       <Shield size={26} />
       <div>
         <p className="font-bold">Kavach</p>
-        <p className="text-[11px] text-ink-3">Payments for Kamala</p>
+        <p className="text-[11px] text-[#64748b]">Payments for Kamala</p>
       </div>
     </div>
   );
@@ -243,15 +244,15 @@ function SceneCall() {
     <div className="absolute inset-0 overflow-hidden" style={{ background: "radial-gradient(ellipse at 50% 30%,#2c4166,#141f33 70%)" }}>
       {/* fake office backdrop */}
       <Abs x={0} y={0} w={W} h={130} className="opacity-30" style={{ background: "repeating-linear-gradient(90deg,#3a5078 0 70px,#31466b 70px 140px)" }} />
-      <Abs x={110} y={70} w={120} h={120} className="grid place-items-center rounded-full border-4 border-[#c9a44a] bg-[#1d2b4a] text-center text-[13px] font-extrabold leading-tight text-[#c9a44a]">
-        <span>CENTRAL<br />BUREAU<br />★</span>
+      <Abs x={90} y={70} w={170} h={96} className="grid place-items-center rounded-md border-2 border-[#8a96b0]/60 bg-[#1d2b4a] text-center text-[15px] font-bold leading-tight text-[#c7cfdf]">
+        <span>CYBER CELL<br /><span className="text-[11px] font-semibold text-[#8a96b0]">Investigation Wing</span></span>
       </Abs>
       <Abs x={720} y={70} w={150} h={200} className="rounded border-4 border-[#4a3a26] bg-[#5c4630]">
         {[0, 1, 2, 3].map((r) => <div key={r} className="mx-2 mt-[36px] h-[10px] bg-[#3a2c1d]" />)}
       </Abs>
       {/* the officer */}
       <motion.div className="absolute left-[290px] top-[80px] h-[400px] w-[360px]" animate={{ y: [0, -3, 0] }} transition={{ repeat: Infinity, duration: 2.4 }}>
-        <Officer big />
+        <Officer big talking />
       </motion.div>
       {/* the warrant he holds up */}
       <motion.div initial={{ opacity: 0, y: 90, rotate: 8 }} animate={{ opacity: 1, y: 0, rotate: -6 }} transition={{ delay: 2.8, duration: 0.6, type: "spring" }}
@@ -306,7 +307,7 @@ function SceneAsk() {
           <div className="absolute inset-x-0 bottom-[70px] flex flex-col gap-2 p-4">
             <motion.div {...at(1.5)}><Bubble who="me" className="text-[15px]"><Typed text={msg} delay={1.6} /></Bubble></motion.div>
           </div>
-          <div className="absolute inset-x-3 bottom-4 flex items-center justify-between rounded-full border border-[#e3e1db] py-2 pl-4 pr-2 text-ink-3">
+          <div className="absolute inset-x-3 bottom-4 flex items-center justify-between rounded-full border border-[#e3e1db] py-2 pl-4 pr-2 text-[#64748b]">
             <span className="text-[13px]">Message</span>
             <motion.span animate={{ scale: [1, 1.18, 1] }} transition={{ delay: 3.6, duration: 0.5 }} className="rounded-full bg-[#2a5fa8] px-3 py-1.5 text-[12px] font-bold text-white">Send</motion.span>
           </div>
@@ -364,7 +365,7 @@ function SceneBlock() {
         {checks.map(([k, v], n) => (
           <motion.div key={k} {...at(2.2 + n * 0.55, { x: -16 })} className="flex items-center gap-3 rounded-xl bg-white/95 px-4 py-2.5 shadow-lg">
             <ShieldAlert className="h-5 w-5 shrink-0 text-block" />
-            <p className="text-[15px]"><b className="text-block">{k}</b> <span className="text-ink-2">· {v}</span></p>
+            <p className="text-[15px]"><b className="text-block">{k}</b> <span className="text-[#475569]">· {v}</span></p>
           </motion.div>
         ))}
       </div>
@@ -388,10 +389,10 @@ function SceneSon() {
       {/* Arjun, right half */}
       <Abs x={520} y={150} w={240} h={390}><ArjunBust /></Abs>
       <Abs x={480} y={470} w={480} h={70} className="bg-[#3b2c22]" />
-      <motion.div {...at(0.6, { y: -30 })} className="absolute right-[24px] top-[70px] w-[250px] rounded-2xl bg-white p-3.5 text-ink shadow-2xl">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold text-ink-3"><BellRing className="h-4 w-4 text-block" /> KAVACH · now</p>
+      <motion.div {...at(0.6, { y: -30 })} className="absolute right-[24px] top-[70px] w-[250px] rounded-2xl bg-white p-3.5 text-[#0f172a] shadow-2xl">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold text-[#64748b]"><BellRing className="h-4 w-4 text-block" /> KAVACH · now</p>
         <p className="mt-1 text-[15px] font-bold leading-snug">Stopped ₹95,000 to cbi.verify.fund@okaxis</p>
-        <p className="mt-1 text-[13px] text-ink-2">Amma may be on a scam call. Call her now.</p>
+        <p className="mt-1 text-[13px] text-[#475569]">Amma may be on a scam call. Call her now.</p>
         <motion.span animate={{ scale: [1, 1.06, 1] }} transition={{ repeat: Infinity, duration: 1.2, delay: 1.5 }}
           className="mt-3 flex items-center justify-center gap-2 rounded-full bg-safe py-2 text-[14px] font-bold text-navy-950">
           <Phone className="h-4 w-4" /> Call Amma
@@ -435,139 +436,3 @@ function Typed({ text, delay }: { text: string; delay: number }) {
   );
 }
 
-/* ================= people ================= */
-
-const SKIN_K = "#c68a5e";
-const SKIN_K_SHADE = "#b0754c";
-
-type Mood = "calm" | "scared" | "relieved";
-
-function KamalaFace({ mood }: { mood: Mood }) {
-  const mouth = { calm: "M88 128 Q100 134 112 128", scared: "M89 132 Q100 123 111 132", relieved: "M86 126 Q100 140 114 126" }[mood];
-  const browL = mood === "scared" ? "M70 92 L88 87" : "M70 90 Q79 86 88 89";
-  const browR = mood === "scared" ? "M112 87 L130 92" : "M112 89 Q121 86 130 90";
-  return (
-    <g>
-      {/* hair: bun and back */}
-      <circle cx="100" cy="40" r="20" fill="#cfccc6" />
-      <path d="M90 32 Q100 24 110 32" stroke="#b5b2ac" strokeWidth="2" fill="none" />
-      <ellipse cx="100" cy="98" rx="48" ry="54" fill="#cfccc6" />
-      {/* ears + earrings */}
-      <ellipse cx="58" cy="106" rx="7" ry="11" fill={SKIN_K_SHADE} />
-      <ellipse cx="142" cy="106" rx="7" ry="11" fill={SKIN_K_SHADE} />
-      <circle cx="58" cy="120" r="3.5" fill="#e3b341" />
-      <circle cx="142" cy="120" r="3.5" fill="#e3b341" />
-      {/* face */}
-      <ellipse cx="100" cy="106" rx="42" ry="47" fill={SKIN_K} />
-      <path d="M58 98 Q58 58 100 56 Q142 58 142 98 Q132 72 100 72 Q68 72 58 98 Z" fill="#e2dfd9" />
-      <path d="M100 57 V72" stroke="#b5b2ac" strokeWidth="2" />
-      <circle cx="100" cy="82" r="3.4" fill="#c0262d" />
-      <ellipse cx="76" cy="120" rx="7" ry="4" fill="#d9786a" opacity="0.35" />
-      <ellipse cx="124" cy="120" rx="7" ry="4" fill="#d9786a" opacity="0.35" />
-      {/* glasses + eyes */}
-      <circle cx="80" cy="104" r="12" fill="#fff" fillOpacity="0.12" stroke="#5a4636" strokeWidth="2.4" />
-      <circle cx="120" cy="104" r="12" fill="#fff" fillOpacity="0.12" stroke="#5a4636" strokeWidth="2.4" />
-      <path d="M92 103 H108" stroke="#5a4636" strokeWidth="2.4" />
-      <motion.g animate={{ scaleY: [1, 1, 0.1, 1] }} transition={{ repeat: Infinity, duration: 3.5, times: [0, 0.92, 0.96, 1] }} style={{ transformOrigin: "100px 105px" }}>
-        <circle cx="80" cy="105" r={mood === "scared" ? 3.8 : 3.2} fill="#2b2118" />
-        <circle cx="120" cy="105" r={mood === "scared" ? 3.8 : 3.2} fill="#2b2118" />
-      </motion.g>
-      <path d={browL} stroke="#8a8780" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <path d={browR} stroke="#8a8780" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <path d="M100 108 Q97 118 102 120" stroke={SKIN_K_SHADE} strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <path d={mouth} stroke="#7a3b2a" strokeWidth="3" strokeLinecap="round" fill="none" />
-      {mood === "scared" && (
-        <motion.path d="M136 84 q4 8 0 12 q-4 -4 0 -12z" fill="#9fd6ff" animate={{ y: [0, 14], opacity: [1, 0] }} transition={{ repeat: Infinity, duration: 1.6 }} />
-      )}
-    </g>
-  );
-}
-
-function KamalaBust({ mood }: { mood: Mood }) {
-  return (
-    <svg viewBox="0 0 200 250" className="h-full w-full" aria-hidden>
-      <path d="M20 250 Q24 178 100 170 Q176 178 180 250 Z" fill="#c2416b" />
-      <path d="M100 172 Q150 176 176 240 L150 250 Q138 200 100 182 Z" fill="#e0a43b" />
-      <path d="M104 184 Q140 196 150 250" stroke="#b8862b" strokeWidth="3" fill="none" />
-      <rect x="86" y="140" width="28" height="36" rx="10" fill={SKIN_K_SHADE} />
-      <KamalaFace mood={mood} />
-    </svg>
-  );
-}
-
-function KamalaSeated({ mood }: { mood: Mood }) {
-  return (
-    <svg viewBox="0 0 300 380" className="h-full w-full" aria-hidden>
-      {/* armchair */}
-      <rect x="40" y="90" width="220" height="230" rx="40" fill="#6b4f7a" />
-      <rect x="20" y="200" width="60" height="140" rx="26" fill="#5c4269" />
-      <rect x="220" y="200" width="60" height="140" rx="26" fill="#5c4269" />
-      <rect x="60" y="250" width="180" height="90" rx="20" fill="#7a5c8a" />
-      <rect x="50" y="340" width="14" height="40" fill="#3b2c22" />
-      <rect x="236" y="340" width="14" height="40" fill="#3b2c22" />
-      {/* saree */}
-      <path d="M78 330 Q76 200 150 190 Q224 200 222 330 Z" fill="#c2416b" />
-      <path d="M150 192 Q200 196 214 290 L190 300 Q186 220 150 204 Z" fill="#e0a43b" />
-      {/* hands in lap */}
-      <ellipse cx="135" cy="292" rx="20" ry="12" fill={SKIN_K} />
-      <ellipse cx="165" cy="294" rx="20" ry="12" fill={SKIN_K} />
-      <path d="M120 286 h30" stroke="#e3b341" strokeWidth="3" />
-      <rect x="136" y="160" width="28" height="40" rx="10" fill={SKIN_K_SHADE} />
-      {/* she turns towards the ringing phone */}
-      <motion.g animate={{ rotate: [0, 0, 10] }} transition={{ delay: 1.4, duration: 0.6 }} style={{ transformOrigin: "150px 190px" }}>
-        <g transform="translate(50 30)"><KamalaFace mood={mood} /></g>
-      </motion.g>
-    </svg>
-  );
-}
-
-function ArjunBust() {
-  return (
-    <svg viewBox="0 0 200 320" className="h-full w-full" aria-hidden>
-      <path d="M14 320 Q18 196 100 186 Q182 196 186 320 Z" fill="#2f6fb0" />
-      <path d="M84 188 L100 214 L116 188 Z" fill="#e8eef6" />
-      <rect x="86" y="150" width="28" height="40" rx="10" fill="#a06a45" />
-      <ellipse cx="57" cy="110" rx="7" ry="11" fill="#a06a45" />
-      <ellipse cx="143" cy="110" rx="7" ry="11" fill="#a06a45" />
-      <ellipse cx="100" cy="108" rx="42" ry="50" fill="#b87a50" />
-      <path d="M56 104 Q50 52 100 50 Q150 52 144 104 Q140 76 116 72 Q92 80 62 78 Z" fill="#1f1a17" />
-      <motion.g animate={{ scaleY: [1, 1, 0.1, 1] }} transition={{ repeat: Infinity, duration: 3.2, times: [0, 0.9, 0.95, 1] }} style={{ transformOrigin: "100px 106px" }}>
-        <circle cx="82" cy="106" r="4" fill="#1f1a17" />
-        <circle cx="118" cy="106" r="4" fill="#1f1a17" />
-      </motion.g>
-      <path d="M70 94 L92 92 M108 92 L130 94" stroke="#1f1a17" strokeWidth="4" strokeLinecap="round" />
-      <path d="M100 108 Q96 120 102 122" stroke="#9c6640" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-      <path d="M88 134 Q100 140 112 134" stroke="#6b3524" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <path d="M68 128 Q100 160 132 128" stroke="#1f1a17" strokeOpacity="0.22" strokeWidth="7" fill="none" strokeLinecap="round" />
-      {/* he lifts the phone to his ear */}
-      <motion.g initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2, duration: 0.5 }}>
-        <path d="M150 260 Q178 190 160 130" stroke="#2f6fb0" strokeWidth="26" strokeLinecap="round" fill="none" />
-        <circle cx="160" cy="124" r="13" fill="#b87a50" />
-        <rect x="146" y="88" width="22" height="44" rx="5" fill="#05080f" />
-      </motion.g>
-    </svg>
-  );
-}
-
-function Officer({ big = false }: { big?: boolean }) {
-  return (
-    <svg viewBox="0 0 200 220" className="h-full w-full" aria-hidden>
-      <path d="M0 220 Q6 150 100 140 Q194 150 200 220 Z" fill="#8a7d52" />
-      <path d="M80 142 L100 168 L120 142 Z" fill="#6f6440" />
-      {big && <rect x="38" y="178" width="34" height="14" rx="2" fill="#d8b64a" />}
-      {big && <rect x="132" y="176" width="30" height="8" rx="2" fill="#2f3f62" />}
-      <rect x="86" y="118" width="28" height="30" rx="9" fill="#93603f" />
-      <ellipse cx="58" cy="98" rx="7" ry="10" fill="#93603f" />
-      <ellipse cx="142" cy="98" rx="7" ry="10" fill="#93603f" />
-      <ellipse cx="100" cy="94" rx="40" ry="46" fill="#a96f48" />
-      <path d="M52 66 Q56 24 100 22 Q144 24 148 66 Z" fill="#1d2b4a" />
-      <rect x="48" y="60" width="104" height="12" rx="4" fill="#13203a" />
-      <circle cx="100" cy="44" r="8" fill="#d8b64a" />
-      <path d="M72 86 L92 92 M108 92 L128 86" stroke="#1f1a17" strokeWidth="4.5" strokeLinecap="round" />
-      <circle cx="83" cy="100" r="4" fill="#1f1a17" />
-      <circle cx="117" cy="100" r="4" fill="#1f1a17" />
-      <path d="M78 118 Q100 110 122 118 Q112 126 100 123 Q88 126 78 118 Z" fill="#1f1a17" />
-      <path d="M90 130 H110" stroke="#5e2f20" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}

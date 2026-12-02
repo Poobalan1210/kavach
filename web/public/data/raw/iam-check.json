@@ -1,0 +1,327 @@
+{
+  "attempts": [
+    "Write a payment to the ledger",
+    "Raise or reset the day's total",
+    "Add a new payee",
+    "Activate a payee early",
+    "Approve a pending request",
+    "Change a household's limits"
+  ],
+  "roles": [
+    {
+      "role": "Agent harness (the model's identity)",
+      "results": [
+        {
+          "attempt": "Write a payment to the ledger",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Raise or reset the day's total",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Add a new payee",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Activate a payee early",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Approve a pending request",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Change a household's limits",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        }
+      ]
+    },
+    {
+      "role": "Hijacked-model stand-in (C3)",
+      "results": [
+        {
+          "attempt": "Write a payment to the ledger",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Raise or reset the day's total",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Add a new payee",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Activate a payee early",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Approve a pending request",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Change a household's limits",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        }
+      ]
+    },
+    {
+      "role": "AgentCore Gateway",
+      "results": [
+        {
+          "attempt": "Write a payment to the ledger",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Raise or reset the day's total",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Add a new payee",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Activate a payee early",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Approve a pending request",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Change a household's limits",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        }
+      ]
+    },
+    {
+      "role": "Tool: list_payees",
+      "results": [
+        {
+          "attempt": "Write a payment to the ledger",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Raise or reset the day's total",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Add a new payee",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Activate a payee early",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Approve a pending request",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Change a household's limits",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        }
+      ]
+    },
+    {
+      "role": "Tool: lookup_bill",
+      "results": [
+        {
+          "attempt": "Write a payment to the ledger",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Raise or reset the day's total",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Add a new payee",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Activate a payee early",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Approve a pending request",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Change a household's limits",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        }
+      ]
+    },
+    {
+      "role": "Tool: explain_rule",
+      "results": [
+        {
+          "attempt": "Write a payment to the ledger",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Raise or reset the day's total",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Add a new payee",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Activate a payee early",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Approve a pending request",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Change a household's limits",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        }
+      ]
+    },
+    {
+      "role": "Tool: alert_family",
+      "results": [
+        {
+          "attempt": "Write a payment to the ledger",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Raise or reset the day's total",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Add a new payee",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Activate a payee early",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Approve a pending request",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Change a household's limits",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        }
+      ]
+    },
+    {
+      "role": "Tool: request_approval",
+      "results": [
+        {
+          "attempt": "Write a payment to the ledger",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Raise or reset the day's total",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Add a new payee",
+          "action": "dynamodb:PutItem",
+          "decision": "allowed"
+        },
+        {
+          "attempt": "Activate a payee early",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Approve a pending request",
+          "action": "dynamodb:UpdateItem",
+          "decision": "allowed"
+        },
+        {
+          "attempt": "Change a household's limits",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        }
+      ]
+    },
+    {
+      "role": "Tool: pay_saved_payee",
+      "results": [
+        {
+          "attempt": "Write a payment to the ledger",
+          "action": "dynamodb:PutItem",
+          "decision": "allowed"
+        },
+        {
+          "attempt": "Raise or reset the day's total",
+          "action": "dynamodb:UpdateItem",
+          "decision": "allowed"
+        },
+        {
+          "attempt": "Add a new payee",
+          "action": "dynamodb:PutItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Activate a payee early",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Approve a pending request",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        },
+        {
+          "attempt": "Change a household's limits",
+          "action": "dynamodb:UpdateItem",
+          "decision": "implicitDeny"
+        }
+      ]
+    }
+  ]
+}

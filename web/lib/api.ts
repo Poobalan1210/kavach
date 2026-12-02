@@ -91,7 +91,12 @@ async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Pr
 
 const qs = (householdId?: string | null) => (householdId ? `?householdId=${encodeURIComponent(householdId)}` : "");
 
+export interface LiveStats { messages: number; stopped: number; payments: number; paid: string; since: string | null }
+
 export const api = {
+  stats: () => call<LiveStats>("GET", "/stats"),
+  coach: (sessionId: string, text: string, history: { caller: string; victim: string; app: string }[]) =>
+    call<ChatTurn & { victim: string }>("POST", "/coach", { sessionId, text, history }),
   startSession: (householdId?: string, language?: string) => call<Session>("POST", "/session", { householdId, language }),
   chat: (sessionId: string, text: string) => call<ChatTurn>("POST", "/chat", { sessionId, text }),
   activity: (householdId?: string | null) =>

@@ -82,3 +82,16 @@ def test_reject_marks_payee_rejected(approvals, waiting, db):
     a = approval_row(db, waiting)
     payee = db.Table("kavach-payees").get_item(Key={"householdId": "hh-kamala", "payeeId": a["draft"]["payeeId"]})["Item"]
     assert a["decision"] == "expired" and payee["status"] == "rejected"
+
+
+def test_second_decision_is_refused_even_if_it_read_pending(approvals, waiting, monkeypatch, db):
+    """Two decisions racing: both read "pending", only the first write may win."""
+    sent = []
+    monkeypatch.setattr(approvals, "_sfn", lambda: type("S", (), {"send_task_success": lambda self, **kw: sent.append(kw)})())
+    stale = approvals._approval(waiting)  # what the slower request read, before the first decision landed
+    first = approvals.approver_handler({"approvalId": waiting, "decision": "reject", "decidedBy": "arjun"}, None)
+    monkeypatch.setattr(approvals, "_approval", lambda _id: stale)
+    second = approvals.approver_handler({"approvalId": waiting, "decision": "approve", "decidedBy": "arjun", "category": "shop"}, None)
+    assert first["ok"] and second["ok"] is False and "already decided" in second["error"]
+    assert len(sent) == 1 and '"approved": false' in sent[0]["output"]
+    assert db.Table("kavach-approvals").get_item(Key={"approvalId": waiting})["Item"]["decision"] == "rejected"

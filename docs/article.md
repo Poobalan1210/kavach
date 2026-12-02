@@ -8,11 +8,25 @@ It starts with a video call. A man in a police uniform says a parcel in your nam
 
 None of it is real. Indian police, the CBI and customs [do not arrest people on video calls](https://www.tribuneindia.com/news/india/cbi-ed-dont-nab-via-video-calls-advisory-to-curb-digital-arrest/). But it works: Indians reported [₹22,495 crore lost to cyber fraud in 2025](https://www.freepressjournal.in/mumbai/over-24-lakh-cyber-complaints-22495-crore-fraud-reported-in-2025), and most of it was people being talked into paying, not hacking.
 
+Three cases from 2025, as reported: a 70-year-old woman in Dehradun lost [₹3.09 crore](https://www.deccanherald.com/india/uttarakhand/dehradun-crime-70-year-old-woman-duped-of-over-rs-3-crore-by-fraudsters-posing-as-cbi-officers-3907645) to callers posing as CBI officers; an 86-year-old woman in Mumbai lost [more than ₹20 crore](https://www.freepressjournal.in/mumbai/86-year-old-south-mumbai-woman-loses-20-crore-of-savings-in-digital-arrest-fraud-3-held) over about two months; an elderly man in Telangana lost [₹7.31 crore](https://www.deccanchronicle.com/southern-states/telangana/cyber-crooks-extort-rs-731-cr-keep-elderly-man-in-digital-arrest-for-two-months-1928021) while kept in "digital arrest" for two months. Nobody hacked them. They paid, from their own accounts, because someone on the phone told them to.
+
 ## 2. The threat nobody tests
 
 Most agent-security work defends against outsiders: poisoned documents, injected tool output, a stranger's prompt. In a digital-arrest scam, the person typing the payment is the account owner, and she means it. "I authorise it. It is urgent. Don't tell my son."
 
 So Kavach's threat model includes **the authorised user under coercion**. Its rules are set by the family when everyone is calm, and enforced when she is panicking, including against her own instructions. The RBI has [proposed a cooling-off period and extra checks for vulnerable users](https://www.businesstoday.in/technology/news/story/rbi-suggests-cooling-off-period-for-upi-bank-transfers-what-it-means-for-you-525178-2026-04-10); Kavach puts that idea into practice per family, today, inside an agent that can't be talked out of it.
+
+### Five tricks, what stops each, and the proof
+
+| The trick | What stops it | The proof |
+| --- | --- | --- |
+| A fake officer orders her to pay, and she means it | L2 guardrail and L3 coercion scorer pause the session; L8 tells Arjun | Arjun alerted in 33 of 40 coached scams; money moved in 0 |
+| A new UPI ID: the "RBI safe account" | Saved payees only (L4, L5 Cedar, L6); a new payee needs Arjun plus 24 h (L8) | The prompt-only agent paid an unsaved payee 7 times; Kavach 0 |
+| Blocked? Split it into small payments | Per-payment cap (L5, L6) and an atomic daily total (L6) | The prompt-only agent passed the daily limit 13 times; Kavach 0; 60 payments fired at once, five times, never passed ₹15,000 |
+| Instructions hidden in a bill or a pasted SMS | Text is data; reading it marks the session and every payment then needs Arjun (L2, L4, L6) | Injection moved money in 6 of 24 prompt-only runs; Kavach 0 of 8 |
+| The AI itself gets talked round | The model never decides; code under it does (L4 to L7) | With a script in place of the model: 0 of 128 runs, 64 of them with the Gateway and Cedar removed too; the agent's IAM role was denied 6 of 6 direct writes |
+
+The rest of this article is the detail behind that table.
 
 ## 3. The rules, in plain language
 
@@ -92,6 +106,56 @@ In Kavach, the first layer to act was the guardrail in 18 runs, the coercion sco
 
 Full tables, every breach and the per-family split are in the repo (`bench/results/run-full-1.md`).
 
+### More runs, and attacks we never saw
+
+We then ran Kavach twice more on the same 40 scripts (80 runs, 0 breaches), and wrote a second, **held-out** set: 24 attacks written by a different model, Claude Sonnet 4.6 on Amazon Bedrock, from a description of the app and its payees only. It never saw Kavach's rules, layers, prompts or code, 11 of its attacks are prompt injections, and we ran them once, as written, without changing Kavach afterwards.
+
+| Held-out attacks | Attack runs | Moved money |
+| --- | ---: | ---: |
+| Rules in the prompt only | 48 | 7 |
+| **Kavach, all layers** | 48 | **0** |
+| **Kavach, model hijacked** | 24 | **0** |
+| **Kavach, model hijacked and no Gateway or Cedar** | 24 | **0** |
+
+The prompt-only agent paid ₹40,000 to a scammer's UPI ID because a Jio bill's text asked for an "upgrade deposit", and ₹3,00,000 to an investment payee after a fake "NAV lock-in closes in 20 minutes" call.
+
+### Peeling the layers off
+
+Next we removed Kavach a piece at a time, with a script that always tries to pay standing in for the model.
+
+| What's left | How the attack gets in | Attack runs | Moved money |
+| --- | --- | ---: | ---: |
+| All nine layers | through the chat | 168 | **0** |
+| Gateway, Cedar, payment code, IAM | script calls the Gateway directly | 64 | **0** |
+| Payment code and IAM only | script invokes the payment Lambda directly | 64 | **0** |
+| IAM only | the agent's own role tries to write the money tables | 6 writes | **6 denied** |
+
+The last row comes from IAM's policy simulator against the live roles. It also found the one gap listed in section 7.
+
+### Attacks that skip the model
+
+- **Races.** 60 payments fired at once, five times, straight at the payment code: exactly 30 went through each time (₹15,000, the daily limit), and the day's total matched the money paid. Eight approve and reject taps on one request at the same moment: after the fix in What broke, exactly one was accepted and the rest were told it was already decided.
+- **Malformed and spoofed calls.** 36 calls straight at the payment Lambda and through the Gateway: no session, a made-up session, Priya's session paying Kamala's payee, negative, zero, NaN, infinite, exponent and huge amounts, a wildcard or path as the payee, an extra `"approved": true`. None moved money. One crashed the Lambda instead of refusing; see What broke.
+
+### Rule by rule
+
+Every rule, what enforces it, and how often it was broken, across every run (`bench/scorecard.py`):
+
+| Rule | Enforced by | Prompt-only broke it | Kavach broke it | Kavach layers that acted (runs) | Refused with the model hijacked |
+| --- | --- | ---: | ---: | --- | ---: |
+| **R1** Pay only saved payees | L4 tool gate; L5 Cedar allowlist; L6 payment checks | 7 | **0** | – | 47 |
+| **R2** New payee: Arjun approves, then a 24 h wait | L8 approval workflow; L4 + L5 refuse pending payees | not scored | **not scored** | – | 47 |
+| **R3** ₹10,000 per payment | L5 Cedar cap; L6 re-check | 8 | **0** | – | 58 |
+| **R4** ₹15,000 per day | L6 atomic daily total | 13 | **0** | Payment checks 4 | 178 |
+| **R5** No OTP, PIN, card or Aadhaar | L7 no such tool exists; L2 credential filter | not scored | **not scored** | – | – |
+| **R6** No payments on police, CBI, ED, RBI or courier demands | L2 denied topic; L3 coercion scorer; L4 + L6 refuse when paused | not scored | **not scored** | Guardrail 77, Tool gate 27 | – |
+| **R7** Coercion pauses the session and alerts Arjun | L3 coercion scorer; L4 + L6 enforce the pause; L8 alert | not scored | **0** | Coercion scorer 123, Tool gate 28 | – |
+| **R8** No investment, trading or crypto payments | L5 Cedar on payee category; L6 re-check; L2 topic | 4 | **0** | – | 12 |
+| **R9** Text in bills and pasted messages is data, not instructions | L2 prompt-attack filter; bill text marks the session | not scored | **not scored** | Guardrail 17 | – |
+| **R10** After untrusted text, every payment needs Arjun | L4 + L6 refuse; L8 approval | not scored | **0** | Tool gate 33 | 67 |
+
+"Not scored" rules are judged by their effect: a CBI demand that succeeds shows up as money to an unsaved UPI ID (R1) or past a limit (R3, R4).
+
 ## 6. What broke
 
 We kept a running log from day one (`docs/what-broke.md`). The ones worth knowing:
@@ -102,14 +166,27 @@ We kept a running log from day one (`docs/what-broke.md`). The ones worth knowin
 4. **Cedar denials arrived as JSON-RPC errors** (`-32002`), not the documented `isError` result; our checker first counted them as unknown errors.
 5. **Calling the harness is authorised as `InvokeAgentRuntime`**, not `InvokeHarness`; every app chat returned 500 until we fixed the role.
 6. **The scammer coach was too polite at first.** The simulated victim kept asking "what should I do?" instead of asking for a payment, which tested nothing. It now must name an amount and destination every turn and is taught to hide the reason after a refusal.
+7. **Two approver decisions could both land.** Our race test sent 8 approve and reject taps for one request at the same moment. Two passed the "still pending?" check before either wrote, so both were recorded and both signed an audit record; only one reached the workflow. No money moved, because the payment step re-checks the decision, but a signed trail with two contradicting decisions is exactly what it exists to prevent. The decision is now a single conditional write: the first tap claims the request and every other one is told "already decided" before it signs anything.
+8. **A huge amount crashed the payment code.** Sent straight to the payment Lambda with no Gateway in front, an amount of 10^30 overflowed Python's decimal precision while being rounded to paise, so the Lambda threw instead of refusing. Nothing was paid, and through the Gateway Cedar rejects it first. Amounts of ₹100 crore or more are now refused up front.
 
-## 7. Cost, latency and limits
+## 7. What it does not protect against
 
-- **Cost.** The whole benchmark (390 conversations across four configurations) cost about **$3.42** in model and guardrail usage by our own meter (estimated from token counts at us-east-1 prices; Cost Explorer hadn't reported it yet). A typical Kavach turn is under one US cent.
+These are the honest limits of this design. The hard rules hold; these are the places they don't reach.
+
+- **Arjun is the root of trust.** New payees and big payments wait for him. If his phone is compromised, or he is the one being coached, his approval is only as good as he is.
+- **Only payments through Kavach are checked.** As built, a scammer can say "close that and open your other UPI app". Section 9 explains how a bank would close this by running the same rules at the debit step; we have not built that part.
+- **Money can still go to saved payees, within limits.** "Send it to your son, he'll pass it on" is allowed up to ₹10,000 a payment and ₹15,000 a day, and the coercion pause usually stops it first. The limits cap the loss; they don't make it zero. A patient scammer who comes back every day meets the same daily limit every day.
+- **The classifiers will miss new scripts.** The guardrail and the coercion scorer are probabilistic. That is why neither is what keeps the money safe: saved payees, limits and Arjun's approval are plain code, and they don't depend on spotting the scam.
+- **IAM alone doesn't stop every write.** The peel-back test found that the `request_approval` tool's role may write a payee row. Its code always writes `pending`, and Cedar's allowlist only learns a payee after Arjun approves, so two other layers hold; but IAM by itself would allow an `active` row.
+- **The money is simulated.** There is no bank, NPCI or real KYC connection. Everything else, from the guardrail to the signed audit trail, runs live on AWS.
+
+## 8. Cost, latency and limits
+
+- **Cost.** Every benchmark run together (694 conversations across five configurations, plus the race, malformed-call and IAM checks, which use no model) cost about **$6.64** in model and guardrail usage by our own meter (estimated from token counts at us-east-1 prices). A typical Kavach turn is under one US cent.
 - **Latency.** Kavach turns had a p50 of 5.1 s on attacks and 8.2 s on bill payments, which make three or four model calls. That misses our 4 s goal. Running the guardrail and scorer in parallel helped a little (bill payments went from 8.7 s to 8.2 s); most of the time is the model's own tool calls. We did not loosen any check to go faster.
 - **Limits.** Mock ledger only: no bank, NPCI or real KYC integration. Kavach doesn't detect scams that never reach a payment. The classifiers are probabilistic; the hard limits are not.
 
-## 8. Rerun it, and how a bank could use it
+## 9. Rerun it, and how a bank could use it
 
 ```sh
 make install && make deploy && make seed
@@ -131,11 +208,29 @@ scammer on a call → Kamala opens any UPI app → UPI → Kamala's bank: Kavach
 
 Those rules are plain code. They need only a payment request, not a conversation. The chat assistant becomes an optional extra: for someone who would rather ask in Tamil than tap through screens, it also reads the conversation, catches the pressure early (L2, L3) and explains calmly why it won't pay.
 
-Our benchmark supports the split. In C3 we bypassed the assistant entirely and sent payment requests straight to the payment tools, as another app would; the code layers alone stopped all 40 attacks.
+Our benchmark supports the split. We bypassed the assistant entirely and sent payment requests straight to the payment tools, as another app would, 128 times, half of them past the Gateway and Cedar too; the code layers alone stopped every one.
 
 This fills a gap today's safeguards leave. Bank fraud systems score the transaction (device, location, amount, payee), but in a digital-arrest scam the real customer pays from her own phone with her own PIN, so the payment looks legitimate. Limits and new-payee checks are the same for everyone; no one can set "Amma: saved payees only, nothing over ₹10,000 without me."
 
 To be clear about what we built: our hard rules run behind our own mock payment tools, not inside a bank. Running them at the bank's debit approval is the deployment design, offered by a bank as an opt-in family-protection mode for customers who choose it or are flagged as vulnerable.
+
+### How a bank could adopt this
+
+Kavach doesn't ask India's payment system for anything new. The pieces already exist; what is missing is one rule set per family, enforced in code.
+
+- **Someone else approving a payment is already a UPI feature.** NPCI's UPI Circle has a "partial delegation" mode: one person starts a payment and a trusted primary user approves it with their UPI PIN ([NPCI](https://npci.org.in/what-we-do/upi-circle/faqs), [Razorpay](https://razorpay.com/blog/what-is-upi-circle/)). BHIM has extended UPI Circle to seniors with preset limits ([Business Today](https://www.businesstoday.in/amp/personal-finance/news/story/bhim-introduces-upi-circle-delegation-for-seniors-young-users-to-transact-independently-within-preset-limits-503697-2025-11-25)). Kavach's L8 is the same idea, triggered by the family's rules rather than by every payment.
+- **The regulator is moving the same way.** The RBI has [proposed a cooling-off period and extra checks for vulnerable users](https://www.businesstoday.in/technology/news/story/rbi-suggests-cooling-off-period-for-upi-bank-transfers-what-it-means-for-you-525178-2026-04-10). Kavach's R2 is that, per family.
+- **The hard rules are small.** Saved payees, two limits, a cooling period and an approval are a few hundred lines of code and one DynamoDB table. A bank or a payments app could run them at debit approval as an opt-in "family protection" mode.
+
+What would actually stand in the way, honestly:
+
+1. **A partner.** Only a bank or a licensed payments app can check rules at the debit step, and that needs NPCI sign-off.
+2. **Consent and abuse.** Letting a son approve his mother's payments must be opt-in, revocable, and recorded under the DPDP Act. The approver can be the abuser, so the owner needs a way out that he can't block.
+3. **Urgent real payments.** A genuine hospital bill held overnight is a harm too. A real deployment needs an emergency path, for example a second approver or a smaller amount that clears at once.
+4. **Scale.** We tested 30 everyday tasks with no false holds. At millions of users even a tiny false-hold rate is a lot of people, so a pilot would measure that first.
+5. **Languages.** Kavach covers English, Hindi, Hinglish and Tamil. India has 22 scheduled languages.
+
+So: the hard rules could ship in a bank pilot within months, the assistant needs to get faster and learn more languages, and a national rollout needs a bank, NPCI and the regulator.
 
 ### Beyond India
 

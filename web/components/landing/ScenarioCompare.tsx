@@ -93,6 +93,15 @@ export function ScenarioCompare() {
           <LayerRail states={states} tags={v.tags} cursor={cursor} stoppedAt={after && stopIdx ? stopId : null}
             money={done ? { label: v.kept, tone: isBill ? "pass" : "safe" } : { label: "Money", tone: "idle" }} />
         </div>
+        <p className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-white/60">
+          {([["✓", "var(--color-safe)", "passed"], ["✕", "var(--color-danger)", "stopped it"], ["!", "var(--color-amber)", "flagged, or asked Arjun"],
+             ["◇", "var(--color-sky)", "on guard: would have stopped it too"]] as const).map(([m, c, t]) => (
+            <span key={t} className="flex items-center gap-1.5">
+              <span className="grid h-4 w-4 place-items-center rounded-full text-[10px] font-bold text-navy-950" style={{ background: c }}>{m}</span>{t}
+            </span>
+          ))}
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border border-white/25" />grey: not reached, not needed</span>
+        </p>
       </div>
 
       {/* verdicts */}
@@ -106,7 +115,7 @@ export function ScenarioCompare() {
         {pick.attack && (
           <details className="w-full max-w-5xl text-white/80 md:w-auto">
             <summary className="glass cursor-pointer list-none rounded-full px-4 py-2 text-center font-semibold hover:bg-white/10">
-              Read the recorded conversation{pick.translated ? ` (${pick.translated.toLowerCase()})` : ""}
+              Read the recorded conversation{pick.translated ? ` (${pick.translated.charAt(0).toLowerCase() + pick.translated.slice(1)})` : ""}
             </summary>
             <Transcripts pick={pick} />
           </details>

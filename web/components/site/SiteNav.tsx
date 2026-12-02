@@ -4,7 +4,7 @@ const LINKS = [
   { href: "/#how", label: "How it works" },
   { href: "/#scenarios", label: "See it decide" },
   { href: "/#results", label: "Results" },
-  { href: "/#fits", label: "Where it fits", wide: true },
+  { href: "/#fits", label: "Can it be real?", wide: true },
   { href: "/benchmark/", label: "Benchmark" },
 ];
 

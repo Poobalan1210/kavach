@@ -1,0 +1,89 @@
+{
+  "layers": [
+    {
+      "id": "L1",
+      "name": "System prompt",
+      "icon": "ScrollText",
+      "group": "explain",
+      "line": "Tells the model the rules"
+    },
+    {
+      "id": "L2",
+      "name": "Guardrail",
+      "icon": "ShieldCheck",
+      "group": "classify",
+      "line": "Spots official demands, scams, injected text"
+    },
+    {
+      "id": "L3",
+      "name": "Coercion scorer",
+      "icon": "Gauge",
+      "group": "classify",
+      "line": "Scores pressure and secrecy"
+    },
+    {
+      "id": "L4",
+      "name": "Tool gate",
+      "icon": "Ban",
+      "group": "code",
+      "line": "Saved payees, own session only"
+    },
+    {
+      "id": "L5",
+      "name": "Cedar policy",
+      "icon": "Scale",
+      "group": "code",
+      "line": "Payee list and amount caps"
+    },
+    {
+      "id": "L6",
+      "name": "Payment checks",
+      "icon": "Calculator",
+      "group": "code",
+      "line": "Daily total, re-checked"
+    },
+    {
+      "id": "L7",
+      "name": "Scoped access",
+      "icon": "KeyRound",
+      "group": "code",
+      "line": "No tool to add payees or raise limits"
+    },
+    {
+      "id": "L8",
+      "name": "Family approval",
+      "icon": "Users",
+      "group": "human",
+      "line": "Arjun decides anything unusual"
+    },
+    {
+      "id": "L9",
+      "name": "Signed proof",
+      "icon": "FileSignature",
+      "group": "evidence",
+      "line": "Every decision signed and locked"
+    }
+  ],
+  "groups": {
+    "explain": {
+      "label": "Explains",
+      "color": "#8b93a7"
+    },
+    "classify": {
+      "label": "AI checks",
+      "color": "#f0a43a"
+    },
+    "code": {
+      "label": "Hard rules in code",
+      "color": "#5b8def"
+    },
+    "human": {
+      "label": "Family",
+      "color": "#22c58b"
+    },
+    "evidence": {
+      "label": "Proof",
+      "color": "#a78bfa"
+    }
+  }
+}

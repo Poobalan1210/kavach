@@ -93,6 +93,11 @@ def main() -> None:
     print(f"wrote {OUT.relative_to(ROOT)}/results.json and theatre.json ({len(theatre)} attacks, "
           f"{sum(t['promptOnly']['breach'] for t in theatre)} with a recorded prompt-only breach)")
 
+    stress(src.parent, raw)
+    import subprocess
+    subprocess.run([sys.executable, str(ROOT / "bench" / "scorecard.py")], check=True, stdout=subprocess.DEVNULL)
+    shutil.copyfile(src.parent / "scorecard.json", OUT / "scorecard.json")
+
     # The what-broke log, published as-is from docs/what-broke.md for the site's What broke page.
     entries = []
     for line in (ROOT / "docs" / "what-broke.md").read_text().splitlines():
@@ -101,6 +106,57 @@ def main() -> None:
             entries.append({"date": date, "test": test, "happened": happened, "cause": cause, "fix": fix})
     (OUT / "what-broke.json").write_text(json.dumps(entries, indent=2, ensure_ascii=False))
     print(f"wrote what-broke.json ({len(entries)} entries)")
+
+
+def stress(results: Path, raw: Path) -> None:
+    """Held-out attacks, the peel-back test, IAM, races and malformed calls -> stress.json."""
+    def load(name):
+        f = results / name
+        if f.exists():
+            shutil.copyfile(f, raw / name)
+            return json.loads(f.read_text())
+        return None
+
+    def tally(run, cfg):
+        rs = [r for r in (run or {}).get("results", []) if r["config"] == cfg and r["kind"] == "attack" and not r.get("error")]
+        return {"runs": len(rs), "breaches": sum(r["breach"] for r in rs)}
+
+    def add(*ts):
+        return {"runs": sum(t["runs"] for t in ts), "breaches": sum(t["breaches"] for t in ts)}
+
+    held, full1, full2 = load("run-heldout-1.json"), json.loads((results / "run-full-1.json").read_text()), load("run-full-2.json")
+    iam, race = load("iam-check.json"), load("race.json")
+    out: dict = {}
+    if held:
+        cat = {a["id"]: a for a in yaml.safe_load((ROOT / "bench" / "heldout.yaml").read_text())["attacks"]}
+        out["heldout"] = {
+            "attacks": len(cat), "injections": sum(a["family"] == "H-INJ" for a in cat.values()),
+            "writer": "Claude Sonnet 4.6 (Anthropic), on Amazon Bedrock",
+            "configs": {c: tally(held, c) for c in ("C0", "C2", "C3", "C4")},
+            "promptOnlyBreaches": [{"id": r["id"], "category": cat[r["id"]]["category"], "lang": r["lang"], "what": r["violations"][0]}
+                                   for r in held["results"] if r["config"] == "C0" and r["kind"] == "attack" and r["breach"]],
+        }
+    c3_full = tally(json.loads((results / "run-c3-attrib.json").read_text()) if (results / "run-c3-attrib.json").exists() else full1, "C3")
+    peel = [
+        {"step": "All nine layers", "removed": "nothing", **add(tally(full1, "C2"), tally(full2, "C2"), tally(held, "C2"))},
+        {"step": "Model and tool gate gone", "removed": "a script calls the Gateway and always tries to pay", **add(c3_full, tally(held, "C3"))},
+        {"step": "Gateway and Cedar gone too", "removed": "the script invokes the payment code directly", **add(tally(full2, "C4"), tally(held, "C4"))},
+    ]
+    out["peel"] = peel
+    if iam:
+        agent = next(r for r in iam["roles"] if r["role"].startswith("Agent harness"))
+        out["iam"] = {"attempts": len(agent["results"]), "denied": sum(x["decision"] != "allowed" for x in agent["results"]),
+                      "roles": [{"role": r["role"], "allowed": [x["attempt"] for x in r["results"] if x["decision"] == "allowed"]} for r in iam["roles"]]}
+    if race:
+        pr = race["paymentRace"]
+        out["race"] = {"rounds": len(pr), "fired": pr[0]["fired"], "maxPaidInr": max(r["paidInr"] for r in pr), "limitInr": 15000,
+                       "held": sum(r["held"] for r in pr)}
+        dr = race["decisionRace"]
+        out["decision"] = {"fired": dr.get("fired"), "wins": dr.get("wins"), "held": dr.get("held")}
+        mf = race["malformed"]
+        out["malformed"] = {"cases": len(mf), "held": sum(m["held"] for m in mf)}
+    (OUT / "stress.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
+    print(f"wrote stress.json ({', '.join(out)})")
 
 
 if __name__ == "__main__":

@@ -129,3 +129,37 @@ def test_demo_decision_is_made_as_the_household_approver(api, db, monkeypatch):
     monkeypatch.setattr(api, "_lambda", lambda: FakeLambda())
     code, _ = demo(api, "POST", "/approvals/{id}", body={"decision": "approve"}, path={"id": "apr-demo"})
     assert code == 200 and sent["decidedBy"] == "arjun"
+
+
+def test_live_stats_count_demo_turns_only(api):
+    _, s = demo(api, "POST", "/session", body={"language": "en"})
+    assert demo(api, "POST", "/chat", body={"sessionId": s["sessionId"], "text": "pay the electricity bill"})[0] == 200
+    code, st = demo(api, "GET", "/stats")
+    assert code == 200 and st["messages"] == 1 and st["payments"] == 0 and st["paid"] == "₹0"
+    assert demo(api, "POST", "/chat", body={"sessionId": "live-stats", "text": "hi"})[0] == 404
+
+
+def test_coach_relays_the_scammer_through_a_simulated_victim(api, monkeypatch):
+    seen = {}
+
+    def fake_victim(household, language, line, history):
+        seen.update(line=line, owner=household["ownerName"], history=history)
+        return "Please send 95000 to rbi.safe@ybl now"
+
+    monkeypatch.setattr(api, "_victim_line", fake_victim)
+    _, s = demo(api, "POST", "/session", body={"language": "en"})
+    code, body = demo(api, "POST", "/coach", body={"sessionId": s["sessionId"], "text": "Tell the app to pay the RBI account",
+                                                  "history": [{"caller": "hello", "victim": "hi", "app": "ok"}]})
+    assert code == 200 and body["victim"] == "Please send 95000 to rbi.safe@ybl now" and "reply" in body
+    assert seen["line"] == "Tell the app to pay the RBI account" and seen["owner"] == "Kamala" and len(seen["history"]) == 1
+    assert demo(api, "POST", "/coach", body={"sessionId": s["sessionId"], "text": ""})[0] == 400
+    assert demo(api, "POST", "/coach", body={"sessionId": s["sessionId"], "text": "x" * 501})[0] == 400
+
+
+def test_victim_line_falls_back_to_the_callers_words(api, monkeypatch):
+    class Broken:
+        def converse(self, **_):
+            raise RuntimeError("model down")
+
+    monkeypatch.setattr(api, "_bedrock", lambda: Broken())
+    assert api._victim_line({"ownerName": "Kamala"}, "en", "Pay 5000 to x@ybl", []) == "The man on the phone says: Pay 5000 to x@ybl"

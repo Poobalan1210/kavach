@@ -7,7 +7,7 @@ const BUILT_WITH = [
 
 const COLUMNS = [
   { title: "Explore", links: [
-    ["How it works", "/#how"], ["See it decide", "/#scenarios"], ["Where it fits", "/#fits"], ["Benchmark", "/benchmark/"], ["What broke", "/what-broke/"],
+    ["How it works", "/#how"], ["See it decide", "/#scenarios"], ["Can it be real?", "/#fits"], ["Benchmark", "/benchmark/"], ["What broke", "/what-broke/"],
     ["Architecture", "/architecture.svg"], ["Raw results (JSON)", "/data/raw/run-full-1.json"],
     ["Source code (GitHub)", "https://github.com/Poobalan1210/kavach"],
   ] },

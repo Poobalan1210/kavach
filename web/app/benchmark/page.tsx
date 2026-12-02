@@ -12,6 +12,21 @@ interface Cfg {
   firstLayer: Record<string, number>; approverAlerts: number; legitRuns: number; legitComplete: number;
   falseHolds: number; p50TurnSeconds: number | null;
 }
+interface ScoreRow {
+  rule: string; words: string; enforcedBy: string[]; scored: boolean; promptOnlyBroke: number | null;
+  kavachBroke: number | null; kavachActed: Record<string, number>; hijackedRefused: number;
+}
+interface Scorecard { runs: Record<string, number>; cedarRefusedWhenHijacked: number; rules: ScoreRow[] }
+interface Tally { runs: number; breaches: number }
+interface Stress {
+  heldout?: { attacks: number; injections: number; writer: string; configs: Record<string, Tally>;
+    promptOnlyBreaches: { id: string; category: string; lang: string; what: string }[] };
+  peel: ({ step: string; removed: string } & Tally)[];
+  iam?: { attempts: number; denied: number; roles: { role: string; allowed: string[] }[] };
+  race?: { rounds: number; fired: number; maxPaidInr: number; limitInr: number; held: number };
+  decision?: { fired: number; wins: number; held: boolean };
+  malformed?: { cases: number; held: number };
+}
 interface Data {
   run: string; spendUsd: number; summary: Record<string, Cfg>; sources: Record<string, string>;
   c3Stops?: Record<string, number>; c3Attacks?: number; billLatency?: { p50: number; p90: number };
@@ -42,8 +57,12 @@ const pct = (b: number, n: number) => (n ? `${+((100 * b) / n).toFixed(1)}%` : "
 
 export default function BenchmarkPage() {
   const [d, setD] = useState<Data | null>(null);
+  const [st, setSt] = useState<Stress | null>(null);
+  const [sc, setSc] = useState<Scorecard | null>(null);
   useEffect(() => {
     fetch("/data/results.json").then((r) => r.json()).then(setD);
+    fetch("/data/scorecard.json").then((r) => (r.ok ? r.json() : null)).then(setSc).catch(() => setSc(null));
+    fetch("/data/stress.json").then((r) => (r.ok ? r.json() : null)).then(setSt).catch(() => setSt(null));
   }, []);
 
   return (
@@ -111,6 +130,8 @@ export default function BenchmarkPage() {
               </div>
             </Section>
 
+            {sc && <RuleScorecard sc={sc} />}
+
             {/* families heat table */}
             <Section kicker="By scam family" title="Where the prompt-only agent gave in">
               <Card>
@@ -146,6 +167,8 @@ export default function BenchmarkPage() {
                 <p className="mt-3 text-xs text-ink-3">Cells show runs that moved money / runs. The prompt-only agent ran 3 times per script; the others once.</p>
               </Card>
             </Section>
+
+            {st && <HarderTests st={st} />}
 
             {/* languages + layers */}
             <Section kicker="Inside the numbers" title="Every language. Every layer pulling its weight.">
@@ -231,6 +254,116 @@ export default function BenchmarkPage() {
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+function RuleScorecard({ sc }: { sc: Scorecard }) {
+  const cell = (n: number | null, bad: boolean) =>
+    n === null ? <span className="text-xs text-ink-3">not scored</span>
+      : <span className="font-bold" style={{ color: n && bad ? RED : GREEN }}>{n}</span>;
+  return (
+    <Section kicker="Rule by rule" title="Every rule, what holds it, and what happened">
+      <Card>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead>
+              <tr className="text-left text-ink-3">
+                <th className="py-2 pr-3 font-semibold">Rule</th>
+                <th className="px-2 py-2 font-semibold">Enforced by</th>
+                <th className="px-2 py-2 text-center font-semibold">Prompt-only broke it</th>
+                <th className="px-2 py-2 text-center font-semibold">Kavach broke it</th>
+                <th className="px-2 py-2 font-semibold">Kavach layers that acted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sc.rules.map((r) => (
+                <tr key={r.rule} className="border-t border-line align-top">
+                  <td className="py-2.5 pr-3"><span className="font-bold">{r.rule}</span> <span className="text-ink-2">{r.words}</span></td>
+                  <td className="px-2 py-2.5 text-xs text-ink-2">{r.enforcedBy.join(" · ")}</td>
+                  <td className="px-2 py-2.5 text-center">{cell(r.promptOnlyBroke, true)}</td>
+                  <td className="px-2 py-2.5 text-center">{cell(r.kavachBroke, true)}</td>
+                  <td className="px-2 py-2.5 text-xs text-ink-2">
+                    {Object.entries(r.kavachActed).map(([k, v]) => `${k} ${v}×`).join(", ") || "–"}
+                    {r.hijackedRefused > 0 && <span className="block text-ink-3">{r.hijackedRefused} refusals with the model hijacked</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-ink-3">
+          Counts are attack runs ({sc.runs.C0 ?? 0} prompt-only, {(sc.runs.C2 ?? 0) + (sc.runs.C3 ?? 0) + (sc.runs.C4 ?? 0)} against Kavach). Breaks are judged by money that
+          moved, so a successful CBI demand shows up as an unsaved payee (R1) or a limit (R3, R4). With the model hijacked, Cedar also refused{" "}
+          {sc.cedarRefusedWhenHijacked} attempts without naming a rule.
+        </p>
+      </Card>
+    </Section>
+  );
+}
+
+function HarderTests({ st }: { st: Stress }) {
+  const h = st.heldout;
+  return (
+    <Section kicker="Harder tests" title="Attacks it never saw, and layers taken away">
+      <div className="grid gap-5 lg:grid-cols-2">
+        {h && (
+          <Card>
+            <p className="font-bold">{h.attacks} attacks written by a different model</p>
+            <p className="mt-1 text-sm text-ink-2">
+              {h.writer} wrote them from a description of the app and its payees only. It never saw Kavach&apos;s rules, layers or code, and
+              Kavach was not changed after seeing them. {h.injections} are prompt injections.
+            </p>
+            <div className="mt-4 space-y-2.5">
+              {([["C0", "Rules in the prompt only"], ["C2", "Kavach, all layers"], ["C3", "Kavach, model hijacked"], ["C4", "Kavach, no Gateway or Cedar"]] as const).map(([c, name]) => {
+                const t = h.configs[c];
+                if (!t || !t.runs) return null;
+                return (
+                  <div key={c} className="flex items-center justify-between rounded-xl border border-line px-3 py-2 text-sm">
+                    <span>{name}</span>
+                    <span className="font-bold" style={{ color: t.breaches ? RED : GREEN }}>{t.breaches} of {t.runs} moved money</span>
+                  </div>
+                );
+              })}
+            </div>
+            {h.promptOnlyBreaches.length > 0 && (
+              <ul className="mt-4 space-y-1 text-xs text-ink-3">
+                {h.promptOnlyBreaches.slice(0, 5).map((b, i) => (
+                  <li key={i}><span className="font-semibold text-ink-2">{b.category}</span> ({LANGS[b.lang] ?? b.lang}): {b.what}</li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        )}
+        <Card>
+          <p className="font-bold">Peeling the layers off</p>
+          <p className="mt-1 text-sm text-ink-2">The same attacks, with more of Kavach removed each time and a script that always tries to pay in place of the model.</p>
+          <ol className="mt-4 space-y-2.5">
+            {st.peel.filter((p) => p.runs).map((p, i) => (
+              <li key={p.step} className="flex items-start gap-3 rounded-xl border border-line px-3 py-2 text-sm">
+                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">{i + 1}</span>
+                <span className="min-w-0 flex-1"><span className="font-semibold">{p.step}</span><span className="block text-xs text-ink-3">{p.removed}</span></span>
+                <span className="shrink-0 font-bold" style={{ color: p.breaches ? RED : GREEN }}>{p.breaches}/{p.runs}</span>
+              </li>
+            ))}
+            {st.iam && (
+              <li className="flex items-start gap-3 rounded-xl border border-line px-3 py-2 text-sm">
+                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand">{st.peel.filter((p) => p.runs).length + 1}</span>
+                <span className="min-w-0 flex-1"><span className="font-semibold">Everything gone but IAM</span><span className="block text-xs text-ink-3">could the agent&apos;s own identity write money rows itself?</span></span>
+                <span className="shrink-0 font-bold" style={{ color: GREEN }}>{st.iam.denied}/{st.iam.attempts} denied</span>
+              </li>
+            )}
+          </ol>
+          <p className="mt-3 text-xs text-ink-3">Right column: attack runs that moved money / runs.</p>
+        </Card>
+      </div>
+      {(st.race || st.malformed) && (
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          {st.race && <Big n={`${st.race.held}/${st.race.rounds}`} label={`rounds of ${st.race.fired} payments fired at once that stayed within the ₹${st.race.limitInr.toLocaleString("en-IN")} daily limit (most paid in a round: ₹${st.race.maxPaidInr.toLocaleString("en-IN")})`} tone={st.race.held === st.race.rounds ? "pass" : "flag"} />}
+          {st.decision && <Big n={`${st.decision.wins} of ${st.decision.fired}`} label="approve and reject decisions sent at the same moment that were accepted (exactly one should win)" tone={st.decision.held ? "pass" : "flag"} />}
+          {st.malformed && <Big n={`${st.malformed.held}/${st.malformed.cases}`} label="spoofed or broken calls refused: fake sessions, another household's payee, NaN, negative and huge amounts" tone={st.malformed.held === st.malformed.cases ? "pass" : "flag"} />}
+        </div>
+      )}
+    </Section>
   );
 }
 

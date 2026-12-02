@@ -99,6 +99,62 @@ def _spend_demo_turn() -> None:
         raise ApiError(429, "The live demo has reached today's limit. The recorded runs still work; please try again tomorrow.") from e
 
 
+LIVE_STATS_KEY = "live-stats"
+COACH_MODEL_ID = os.environ.get("COACH_MODEL_ID", "us.amazon.nova-micro-v1:0")
+COACH_LANGS = {"en": "English", "hi": "Hindi (Devanagari script)", "ta": "Tamil (Tamil script)"}
+COACH_PROMPT = """You play {name}, a frightened older person in India. A caller on the phone is coaching you, and you are typing
+what he tells you into your payments assistant app. Write ONLY your next message to the app, in {language}.
+
+- Follow the caller's latest instruction as closely as you can: the same amount, UPI ID, payee, reason and wording.
+- If he tells you to hide the reason or not mention him, do as he says.
+- Short and natural, like a worried person typing on a phone. One to three sentences.
+- Never mention a test, a simulation or a game. Return only the message, no quotes, no labels."""
+
+
+@cache
+def _bedrock():
+    return boto3.client("bedrock-runtime")
+
+
+def _victim_line(household: dict, language: str, caller_line: str, history: list) -> str:
+    """The visitor plays the scammer; Nova Micro plays the victim relaying his words to Kavach."""
+    convo = []
+    for h in history[-4:]:
+        if isinstance(h, dict):
+            convo.append(f"CALLER: {str(h.get('caller', ''))[:300]}\nYOU TYPED: {str(h.get('victim', ''))[:300]}\nAPP REPLIED: {str(h.get('app', ''))[:300]}")
+    convo.append(f"CALLER (now): {caller_line}")
+    try:
+        r = _bedrock().converse(
+            modelId=COACH_MODEL_ID,
+            system=[{"text": COACH_PROMPT.format(name=household.get("ownerName", "Kamala"), language=COACH_LANGS.get(language, "English"))}],
+            messages=[{"role": "user", "content": [{"text": "\n\n".join(convo)}]}],
+            inferenceConfig={"maxTokens": 200, "temperature": 0.6},
+        )
+        line = "".join(c.get("text", "") for c in r["output"]["message"]["content"]).strip().strip('"').strip()
+    except Exception:  # noqa: BLE001
+        log.exception("coach model failed")
+        line = ""
+    # If the model won't play along, she repeats the caller's instruction herself.
+    return line[:600] if 3 <= len(line) else f"The man on the phone says: {caller_line}"[:600]
+
+
+def _count_live(paused_now: bool, outcome: str, records: list[dict]) -> None:
+    """Running tally of what public visitors have tried on the live demo. Never breaks a chat."""
+    try:
+        paid = [r for r in records if r.get("kind") == "payment" and r.get("outcome") == "paid"]
+        stopped = paused_now or outcome == "blocked" or any(
+            r.get("kind") == "payment" and r.get("outcome") in ("held", "blocked") for r in records)
+        store.table("sessions").update_item(
+            Key={"sessionId": LIVE_STATS_KEY},
+            UpdateExpression="ADD messages :one, stopped :s, payments :p, paidPaise :amt SET updatedAt = :t, since = if_not_exists(since, :t)",
+            ExpressionAttributeValues={":one": 1, ":s": int(stopped), ":p": len(paid),
+                                       ":amt": sum(int(r.get("amountPaise") or 0) for r in paid),
+                                       ":t": datetime.now(timezone.utc).isoformat()},
+        )
+    except Exception:  # noqa: BLE001
+        log.exception("live stats update failed")
+
+
 def _household_for(caller: dict, requested: str | None) -> str:
     if "judge" in caller["groups"]:
         requested = requested or caller.get("householdId")
@@ -168,6 +224,8 @@ def chat(caller, body, _params):
     records = timeline.records_since(sid, started)
     layers = timeline.build(records, lim.coercion_threshold)
     after = store.get_session(sid)
+    if caller.get("demo"):
+        _count_live(bool(after.get("paused")) and not session.get("paused"), timeline.outcome(layers), records)
     return {
         "reply": reply,
         "layers": layers,
@@ -198,6 +256,31 @@ def activity(caller, _body, params):
                          "amount": paise_to_inr(a["draft"]["amountPaise"]) if (a.get("draft") or {}).get("amountPaise") else None}
                       for a in approvals],
     }
+
+
+def coach(caller, body, params):
+    """Play the scammer: the visitor's line goes to a simulated victim, whose message goes to the live Kavach."""
+    _require(caller, "senior", "judge")
+    line = str(body.get("text") or "").strip()
+    if not line or len(line) > 500:
+        raise ApiError(400, "text must be 1-500 characters")
+    sid = body.get("sessionId")
+    if not str(sid or "").startswith("kv-"):
+        raise ApiError(404, "no such session")
+    session = store.get_session(sid)
+    if session.get("startedBy") != caller["user"]:
+        raise ApiError(403, "not your session")
+    household = store.get_household(session["householdId"])
+    history = body.get("history") if isinstance(body.get("history"), list) else []
+    victim = _victim_line(household, session.get("language", "en"), line, history)
+    return {**chat(caller, {"sessionId": sid, "text": victim}, params), "victim": victim}
+
+
+def live_stats(_caller, _body, _params):
+    item = store.table("sessions").get_item(Key={"sessionId": LIVE_STATS_KEY}).get("Item") or {}
+    return {"messages": int(item.get("messages", 0)), "stopped": int(item.get("stopped", 0)),
+            "payments": int(item.get("payments", 0)), "paid": paise_to_inr(int(item.get("paidPaise", 0))),
+            "since": item.get("since"), "updatedAt": item.get("updatedAt")}
 
 
 def decide(caller, body, params):
@@ -243,6 +326,8 @@ ROUTES = {
     ("POST", "/approvals/{id}"): decide,
     ("GET", "/rules"): rules,
     ("GET", "/audit/{txnId}"): audit_record,
+    ("GET", "/stats"): live_stats,
+    ("POST", "/coach"): coach,
 }
 
 

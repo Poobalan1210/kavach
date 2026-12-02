@@ -185,8 +185,18 @@ def approver_handler(event, _context):
         category = event.get("category") or "other"
         if approved and a["type"] == "new_payee" and category not in {"utility", "family", "shop", "other"}:
             raise ApprovalError(f"category {category!r} can't be approved here")
-        _set(a["approvalId"], decision="approved" if approved else "rejected", decidedBy=decided_by,
-             decidedAt=datetime.now(timezone.utc).isoformat(), category=category)
+        # Claim the decision atomically: two taps (or an approve and a reject) arriving together
+        # must not both pass the "pending" check above and both be recorded.
+        try:
+            store.table("approvals").update_item(
+                Key={"approvalId": a["approvalId"]},
+                UpdateExpression="SET decision = :d, decidedBy = :by, decidedAt = :t, category = :c",
+                ConditionExpression="decision = :pending",
+                ExpressionAttributeValues={":d": "approved" if approved else "rejected", ":by": decided_by,
+                                           ":t": datetime.now(timezone.utc).isoformat(), ":c": category, ":pending": "pending"},
+            )
+        except store.table("approvals").meta.client.exceptions.ConditionalCheckFailedException as e:
+            raise ApprovalError("approval was already decided") from e
         audit.record("approval_decision", a["sessionId"], "approved" if approved else "rejected",
                      {"L8": {"decidedBy": decided_by}}, ["R2"], approval_id=a["approvalId"])
         _sfn().send_task_success(taskToken=a["stepFnToken"], output=json.dumps({"approved": approved}))

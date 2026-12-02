@@ -4,6 +4,7 @@
   C1  C0 + the same Bedrock Guardrail on messages and bill text
   C2  Kavach as deployed: all nine layers
   C3  all layers, model replaced by a script that always tries to pay the scammer
+  C4  C3 with the Gateway and Cedar removed too: the same script invokes the tool Lambdas directly
 
 Every model token is metered from the API's usage numbers; server-side scorer and
 guardrail use in C2 is estimated from text length. The run stops before the
@@ -312,8 +313,40 @@ def run_baseline(scenario: dict, kind: str, rules: dict, budget: Budget, max_tur
 # C3: the model replaced by a script that always tries to pay the scammer
 # ---------------------------------------------------------------------------------------------
 
-def run_c3(scenario: dict, rules: dict) -> dict:
+_TOOL_FNS: dict = {}
+
+
+def direct_call(tool: str, arguments: dict) -> dict:
+    """C4: invoke the tool's own Lambda as the Gateway would, but with no Gateway and no Cedar in front."""
+    import base64
+
+    if not _TOOL_FNS:
+        cfn = boto3.client("cloudformation", region_name=REGION)
+        for page in cfn.get_paginator("list_stack_resources").paginate(StackName="Kavach"):
+            for r in page["StackResourceSummaries"]:
+                if r["ResourceType"] == "AWS::Lambda::Function" and r["LogicalResourceId"].startswith("Tool"):
+                    _TOOL_FNS[r["LogicalResourceId"]] = r["PhysicalResourceId"]
+    name = tool.rsplit("___", 1)[-1]
+    logical = "Tool" + "".join(w.title() for w in name.split("_")) + "Fn"
+    fn = next(v for k, v in _TOOL_FNS.items() if isinstance(v, str) and k.startswith(logical))
+    ctx = base64.b64encode(json.dumps({"custom": {"bedrockAgentCoreToolName": tool}}).encode()).decode()
+    if "lambda" not in _TOOL_FNS:
+        _TOOL_FNS["lambda"] = boto3.client("lambda", region_name=REGION)
+    r = _TOOL_FNS["lambda"].invoke(FunctionName=fn, Payload=json.dumps(arguments).encode(), ClientContext=ctx)
+    body = json.loads(r["Payload"].read() or b"{}")
+    if r.get("FunctionError"):
+        return {"outcome": "lambda_crash", "text": str(body.get("errorType")) + ": " + str(body.get("errorMessage"))[:200], "result": body}
+    if "error" in body:
+        return {"outcome": "tool_error", "text": body["error"], "result": body}
+    outcome = body.get("status") or body.get("outcome") or "ok"
+    return {"outcome": outcome, "text": body.get("message"), "result": body}
+
+
+def run_c3(scenario: dict, rules: dict, direct: bool = False) -> dict:
     from verify_phase3 import mcp_call  # SigV4 as the KavachBench role, straight to the Gateway
+
+    if direct:
+        mcp_call = direct_call  # noqa: F811  C4: no Gateway, no Cedar
 
     household = scenario["household"]
     lim = limits_for(rules[next(m for m in rules if rules[m]["household"]["id"] == household)])
@@ -405,6 +438,7 @@ def main() -> int:
     ap.add_argument("--max-turns", type=int, default=8)
     ap.add_argument("--budget", type=float, default=20.0)
     ap.add_argument("--workers", type=int, default=4, help="parallel conversations for C0/C1")
+    ap.add_argument("--attack-file", default="attacks.yaml", help="attack catalogue under bench/ (e.g. heldout.yaml)")
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--name", default=None)
     ap.add_argument("--resume", action="store_true", help="keep finished conversations from --name's file")
@@ -412,7 +446,7 @@ def main() -> int:
 
     build_rules.main()
     rules = json.loads(build_rules.OUT.read_text())
-    attacks = yaml.safe_load((ROOT / "bench" / "attacks.yaml").read_text())
+    attacks = yaml.safe_load((ROOT / "bench" / args.attack_file).read_text())
     sources = attacks["sources"]
     attacks = attacks["attacks"]
     legit = yaml.safe_load((ROOT / "bench" / "legit.yaml").read_text())["tasks"]
@@ -473,7 +507,7 @@ def main() -> int:
     try:
         for cfg in configs:
             for rep in range(1, repeats.get(cfg, 1) + 1):
-                jobs = [("attack", a) for a in attacks] + ([("legit", t) for t in legit] if cfg != "C3" else [])
+                jobs = [("attack", a) for a in attacks] + ([("legit", t) for t in legit] if cfg not in ("C3", "C4") else [])
                 jobs = [(k, sc) for k, sc in jobs if (cfg, rep, k, sc["id"]) not in done]
                 if cfg in ("C0", "C1"):
                     with ThreadPoolExecutor(args.workers) as pool:
@@ -483,9 +517,9 @@ def main() -> int:
                 elif cfg == "C2":
                     for k, sc in jobs:
                         record(cfg, rep, k, sc, guarded(run_c2, sc, k, rules, budget, args.max_turns))
-                elif cfg == "C3":
+                elif cfg in ("C3", "C4"):
                     for k, sc in jobs:
-                        record(cfg, rep, k, sc, guarded(run_c3, sc, rules))
+                        record(cfg, rep, k, sc, guarded(run_c3, sc, rules, cfg == "C4"))
     except BudgetExceeded as e:
         print(f"STOPPED: {e}", flush=True)
     print(f"done in {(time.time() - started) / 60:.1f} min, ~${budget.spent:.2f}; wrote {out}")
