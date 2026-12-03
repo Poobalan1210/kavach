@@ -12,7 +12,7 @@ Kavach is a UPI payments agent on the Amazon Bedrock AgentCore managed harness, 
 
 ![Kavach architecture](docs/architecture.svg)
 
-Read the full write-up in [`docs/article.md`](docs/article.md).
+Read the write-up in [`docs/article.md`](docs/article.md) (under 2,000 words), or every table and detail in [`docs/technical-report.md`](docs/technical-report.md).
 
 | | |
 | --- | --- |

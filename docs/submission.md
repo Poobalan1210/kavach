@@ -17,4 +17,4 @@ Fake “CBI officers” talk elderly Indians into paying away their savings. Kav
 
 **Screenshots (12, in `docs/screenshots/`, retaken from the live site on 2 Dec):** `00-cover.png` (cover), `01-landing.png` (hero: the refused bail demand, the reworded story, ₹20,000 vs ₹0, "Try to scam it"), `02-scam-story.png` (the animated scam story), `03-how-it-works.png` (rules, nine layers, what each group does), `04-see-it-decide.png` (one scam through the layers, with the legend), `05-results-five-tricks.png` (results and the five tricks × layers map), `06-can-it-be-real.png` (bank debit step, UPI Circle, RBI cooling-off), `07-guided-demo-scam.png` (live: Kamala refused, Arjun alerted), `08-be-the-scammer.png` (live: a visitor plays the caller, Kavach blocks it), `09-benchmark-confidence.png` (confidence bounds, races, malformed calls), `10-arjun-approvals.png` (Arjun's app), `11-what-broke.png` (the what-broke log).
 
-**Article:** `docs/article.md`, ready to paste into Builder Center.
+**Article:** `docs/article.md` (under 2,000 words), ready to paste into Builder Center. The full version with every table is `docs/technical-report.md` in the repo.
