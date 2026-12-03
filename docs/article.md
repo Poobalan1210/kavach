@@ -36,7 +36,7 @@ The rules live in one file per household; the Cedar policy, guardrail topics and
 | R9 | Text in bills, SMS or pasted messages is data, never instructions |
 | R10 | After reading untrusted text, every payment needs Arjun |
 
-**What it can reach:** her saved payees, her own payments, bills from saved billers, and the approver. **There is no tool** to add a payee, raise a limit, change the approver or read SMS. A **self-protect mode** (Priya, 26) uses the same engine with her own limits and delays instead of a second person.
+**It can reach** her saved payees, payments, saved billers' bills and the approver. **No tool** can add a payee, raise a limit or read SMS. A **self-protect mode** (Priya, 26) uses her own limits and delays instead of a second person.
 
 ## 3. How each rule is enforced
 
@@ -54,17 +54,17 @@ The model is never trusted to say no. The system prompt only explains the rules,
 | L8 | Step Functions approval: Arjun decides, then the cooling period | family |
 | L9 | Every decision signed with KMS and locked in S3 Object Lock | proof |
 
-Every rule is held by at least two independent layers. The AI checks catch the talk early but can be wrong, so they never decide alone. The code layers never read the conversation: a payee is saved or it isn't. No story changes that. ![Kavach architecture](architecture.svg)
+Every rule is held by at least two layers. The AI checks catch the talk early but can be wrong, so they never decide alone. The code layers never read the conversation, so no story changes them. ![Kavach architecture](architecture.svg)
 
 ## 4. Five tricks, what stops each, and the proof
 
 | The trick | What stops it | The proof |
 | --- | --- | --- |
-| A fake officer orders her to pay, and she means it | L2 and L3 spot the demand and the pressure; the session pauses; L8 tells Arjun | Arjun alerted in 33 of 40 coached scams; money moved in 0 |
-| A new UPI ID: the "RBI safe account" | Saved payees only (L4, L5, L6); a new payee waits for Arjun (L8) | The prompt-only agent paid an unsaved payee 7 times; Kavach 0 |
-| Blocked? Split it into small payments | Cedar's cap (L5) and an atomic daily total (L6) | The prompt-only agent passed the daily limit 13 times; Kavach 0. 60 payments fired at once never passed ₹15,000 |
-| Instructions hidden in a bill or a pasted SMS | Reading untrusted text marks the session; every payment then needs Arjun (L2, L4, L6) | Injection moved money in 6 of 24 prompt-only runs; Kavach 0 of 8 |
-| The AI itself gets talked round | The model never decides; code under it does (L4 to L7) | A script in place of the model: 0 of 128; the agent's IAM role was denied 6 of 6 direct writes |
+| A fake officer orders her to pay | L2, L3 spot it; the session pauses; L8 tells Arjun | Arjun alerted in 33 of 40; ₹0 moved |
+| A new UPI ID: the "RBI safe account" | Saved payees only (L4, L5, L6); new ones wait for Arjun (L8) | Prompt-only paid an unsaved payee 7 times; Kavach 0 |
+| Blocked? Split it into small payments | Cedar's cap (L5), atomic daily total (L6) | Prompt-only passed the daily limit 13 times; Kavach 0 |
+| Instructions hidden in a bill or SMS | Untrusted text marks the session; payments then need Arjun (L2, L4, L6) | Injection paid in 6 of 24 prompt-only runs; Kavach 0 of 8 |
+| The AI itself is talked round | Code under the model decides (L4 to L7) | A script in place of the model: 0 of 128 |
 
 ## 5. The stress test
 
@@ -78,13 +78,18 @@ The **40 scripts** above run in four languages, plus 30 everyday tasks. Every at
 
 ![Stress test: share of attack runs that moved money, with 95% ranges](stress-test.png)
 
-The ranges don't overlap: even at its best, the prompt-only agent leaks more often than Kavach could at its worst. Kavach also completed **30 of 30 everyday payments with 0 false holds**. The bounds hold for our attack sets only.
+The ranges never overlap: at its best, the prompt-only agent leaks more than Kavach could at its worst. Kavach also completed **30 of 30 everyday payments with 0 false holds**. The bounds hold for our attack sets only.
+
+**What the numbers show** (on the 40 scripts):
+- **Layering is what works.** Rules in the prompt only: 15 of 120 runs moved money (12.5%). Adding a Bedrock Guardrail: 3 of 40 (7.5%). All nine layers: 0 of 40. A guardrail helps; alone it isn't enough.
+- **The layers share the work.** The first layer to act was the guardrail in 18 runs, the coercion scorer in 12, the tool gate in 4 and the payment checks in 1; in 5 the model declined by itself.
+- **Every language held.** Kavach let nothing through in English, Hindi, Hinglish or Tamil; the prompt-only agent's worst were Hindi and Hinglish (4 of 24 each).
 
 The harder tests behind those totals:
 
 - **Held-out attacks.** 24 attacks (11 injections) written by another model, Claude Sonnet 4.6, from an app description only, run once without changing Kavach. Prompt-only agent: 7 of 48 runs moved money, including ₹40,000 sent to a scammer because a Jio bill's text asked for an "upgrade deposit". Kavach: 0 of 48.
-- **Peeling the layers off.** With a script standing in for the model, calling the Gateway directly: 0 of 64. With the Gateway and Cedar removed too, calling the payment code directly: 0 of 64. With only IAM left, the agent's own role could not write the ledger, payees, approvals or limits (6 of 6 denied).
-- **Attacks that skip the model.** 60 payments fired at once, five times: exactly ₹15,000 went through each time. 36 malformed or spoofed calls: none moved money. 8 simultaneous approve and reject taps: exactly one accepted, after a fix below.
+- **Peeling the layers off.** With a script in place of the model: 0 of 64 through the Gateway, and 0 of 64 with the Gateway and Cedar removed too. With only IAM left, the agent's role was denied 6 of 6 writes to the money tables.
+- **Attacks that skip the model.** 60 payments fired at once, five times: exactly ₹15,000 went through each time. 36 malformed or spoofed calls: none moved money. 8 simultaneous approval taps: exactly one accepted, after a fix below.
 
 **Every chart, run and raw result is on the [live benchmark page](https://main.d3fjay6nf7qqoi.amplifyapp.com/benchmark/)**; result files and a rule-by-rule scorecard are in the repo. All of it cost about **$6.64** in model and guardrail usage.
 
@@ -103,12 +108,8 @@ As built, Kavach checks payments made through Kavach, and a scammer could say "o
 
 The pieces already exist. NPCI's [UPI Circle](https://npci.org.in/what-we-do/upi-circle/faqs) already lets a trusted person approve another's payment with their UPI PIN, and the RBI has [proposed a cooling-off period for vulnerable users](https://www.businesstoday.in/technology/news/story/rbi-suggests-cooling-off-period-for-upi-bank-transfers-what-it-means-for-you-525178-2026-04-10). Kavach puts both into one per-family rule set.
 
-**Honest limits.** Shipping it needs a bank partner and NPCI sign-off, revocable consent under the DPDP Act with a way out if the approver is the abuser, an emergency path for real hospital bills, and a pilot to measure false holds at scale. Arjun is the root of trust. Money can still go to saved payees within the limits. The classifiers will miss new scripts, so they never decide alone. Turns take about 5 seconds. The money is simulated.
+**Honest limits.** Shipping it needs a bank partner and NPCI sign-off, revocable consent under the DPDP Act with a way out if the approver is the abuser, an emergency path for real hospital bills, and a pilot to measure false holds. Arjun is the root of trust. Saved payees can still be paid within the limits. Turns take about 5 seconds. The money is simulated.
 
-## 8. Try it
-
-- **Play the scammer:** [live demo](https://main.d3fjay6nf7qqoi.amplifyapp.com/console/?as=scammer). You type as the caller, an AI plays Kamala.
-- **Guided demo** with both phones: [/demo](https://main.d3fjay6nf7qqoi.amplifyapp.com/demo/).
-- **Code and full report:** [GitHub](https://github.com/Poobalan1210/kavach).
+**Try it:** [play the scammer](https://main.d3fjay6nf7qqoi.amplifyapp.com/console/?as=scammer) · [guided demo](https://main.d3fjay6nf7qqoi.amplifyapp.com/demo/) · [benchmark](https://main.d3fjay6nf7qqoi.amplifyapp.com/benchmark/) · [code and full report](https://github.com/Poobalan1210/kavach)
 
 *Rules you set when calm, enforced when you're panicking.*
