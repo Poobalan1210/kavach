@@ -10,6 +10,7 @@ Scammers talk people into paying: fake “CBI officers”, bank “KYC” agents
 
 **Links:**
 - Live demo: https://main.d3fjay6nf7qqoi.amplifyapp.com/demo/ (no sign-in: three guided steps with Kamala's and Arjun's phones side by side; in the Shield Console you can also play the scammer yourself)
+- Benchmark (every result, chart and raw file): https://main.d3fjay6nf7qqoi.amplifyapp.com/benchmark/
 - Repository: https://github.com/Poobalan1210/kavach
 - Video: _to add after recording_ (script in `docs/video-script.md`)
 
