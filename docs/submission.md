@@ -4,7 +4,7 @@
 
 **Short description (≤ 512 characters):**
 
-Fake “CBI officers” talk elderly Indians into paying away their savings. Kavach is a UPI payments agent on Amazon Bedrock AgentCore with Nova that keeps the family's rules even when she asks to break them. Nine layers, from Guardrails to Cedar to family approval. Coached scams moved money in 22 of 168 prompt-only runs; Kavach: 0 of 168. Play the scammer yourself on the live demo, no sign-in.
+Scammers talk people into paying: fake “CBI officers”, bank “KYC” agents, investment tipsters, a cloned voice of family. Kavach is a UPI payments agent on Amazon Bedrock AgentCore with Nova that keeps the family's rules even when she asks to break them. Nine layers, from Guardrails to Cedar to family approval. Across 8 scam families, prompt-only rules paid in 22 of 168 runs; Kavach: 0 of 168. Play the scammer yourself on the live demo, no sign-in.
 
 **Tags:** amazon-bedrock-agentcore, amazon-nova, guardrails, ai-security, fintech
 
