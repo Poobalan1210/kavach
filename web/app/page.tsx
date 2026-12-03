@@ -1,6 +1,5 @@
 "use client";
 
-import { LiveCounter } from "@/components/site/LiveCounter";
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { HeroFork } from "@/components/landing/HeroFork";
@@ -89,7 +88,6 @@ export default function Landing() {
               <a href="/demo/" className="glass rounded-full px-6 py-3.5 font-semibold text-white hover:bg-white/10">Try it live</a>
               <a href="/console/?as=scammer" className="rounded-full border border-danger/60 px-6 py-3.5 font-semibold text-danger hover:bg-danger/10">Try to scam it →</a>
             </div>
-            <div className="mt-5"><LiveCounter /></div>
             <div className="mt-12 grid max-w-lg grid-cols-3 gap-6">
               {[
                 [allKavach ? `${allKavach.breaches} of ${allKavach.runs}` : results ? `${results.C2.breaches} of ${results.C2.attackRuns}` : "–", "coached scam runs moved money"],

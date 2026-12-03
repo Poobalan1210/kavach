@@ -3,7 +3,6 @@
 import { ArrowRight, BellRing, Check, CheckCircle2, CircleAlert, Hourglass, Loader2, RotateCcw, Send, ShieldCheck, UserPlus, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DemoBar } from "@/components/DemoBar";
-import { LiveCounter } from "@/components/site/LiveCounter";
 import { Trace } from "@/components/Trace";
 import { RAIL } from "@/components/landing/LayerRail";
 import { api, type Approval, type ChatTurn, type LayerStatus, type LedgerRow } from "@/lib/api";
@@ -127,10 +126,7 @@ export default function GuidedDemo() {
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">One family. One scammer. Three steps.</h1>
               <p className="mt-1 text-white/60">Each step is a real message to the live Kavach. Watch Kamala's phone and her son Arjun's, side by side.</p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <LiveCounter />
-                <a href="/console/?as=scammer" className="text-sm font-semibold text-sky hover:underline">Or be the scammer yourself →</a>
-              </div>
+              <a href="/console/?as=scammer" className="mt-3 inline-block text-sm font-semibold text-sky hover:underline">Or be the scammer yourself →</a>
             </div>
             <div className="glass flex rounded-full p-1 text-sm font-semibold" role="group" aria-label="Kamala's language">
               {(["en", "hi", "ta"] as Lang[]).map((l) => (
