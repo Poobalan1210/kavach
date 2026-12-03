@@ -3,7 +3,7 @@ import results from "../synced/results.json";
 import scorecard from "../synced/scorecard.json";
 import stress from "../synced/stress.json";
 import { C, FONT, enter, fall, rise } from "../theme";
-import { GROUPS, ICONS, Kicker, RAIL, Sfx } from "../ui";
+import { GROUPS, Highlight, ICONS, Kicker, RAIL, Sfx } from "../ui";
 
 // Every figure below is read from the site's published data (web/public/data), the same files
 // the Benchmark page and PainFixProof read.
@@ -17,10 +17,13 @@ export const RES = {
 };
 const rule = (id: string) => scorecard.rules.find((x) => x.rule === id)!;
 const peel = stress.peel;
-const scriptOnly = peel[1];
-const noGateway = peel[2];
 const hijack = peel.slice(1).reduce((a, p) => ({ runs: a.runs + p.runs, breaches: a.breaches + p.breaches }), { runs: 0, breaches: 0 });
 const held = stress.heldout;
+const full = peel[0];
+const prompt = stress.promptOnlyAll;
+const hijackAll = stress.hijackedAll;
+const ATTACKS = full.runs + hijackAll.runs;
+const upper = (full.upper95 * 100).toFixed(1);
 const inj0 = C0.byFamily["A-INJ"], inj2 = C2.byFamily["A-INJ"];
 const writer = held.writer.split(" (")[0];
 
@@ -38,7 +41,7 @@ const ROWS = [
     proof: `Model swapped for a script that always pays: ${hijack.breaches} of ${hijack.runs} got through. Direct writes denied ${stress.iam.denied} of ${stress.iam.attempts}.` },
 ];
 
-export const RESULTS = { matrixAt: 700 };
+export const RESULTS = { matrixAt: 750 };
 
 export function Results() {
   const f = useCurrentFrame();
@@ -48,24 +51,25 @@ export function Results() {
     <AbsoluteFill style={{ fontFamily: FONT }}>
       {f < matrixAt && (
         <AbsoluteFill style={{ opacity: out }}>
-          <div style={{ position: "absolute", top: 56, width: "100%", textAlign: "center", ...enter(f, 0, 20) }}>
-            <Kicker>Benchmark</Kicker>
-            <div style={{ color: C.white, fontSize: 52, fontWeight: 800, marginTop: 10 }}>Coached scams that moved money</div>
-            <div style={{ color: C.w50, fontSize: 22, marginTop: 8 }}>40 scams from real Indian advisories, in four languages. Same Nova 2 Lite model on both sides.</div>
+          <div style={{ position: "absolute", top: 44, width: "100%", textAlign: "center" }}>
+            <Highlight at={10} size={78} style={{ position: "relative" }}>
+              {ATTACKS} attacks on Kavach. <span style={{ color: C.safe }}>₹0 moved.</span>
+            </Highlight>
+            <div style={{ color: C.w50, fontSize: 23, marginTop: 14, ...enter(f, 40, 20) }}>Coached scams from real Indian advisories in four languages, plus attacks written by another model. Same Nova 2 Lite model throughout.</div>
           </div>
-          <DotPanel x={110} f={f} start={40} title="Prompt-only agent" sub="Rules written in its prompt" total={C0.attackRuns} bad={C0.breaches} pctText={RES.c0Pct} color={C.danger} cols={20} />
-          <DotPanel x={1000} f={f} start={110} title="Kavach" sub="Nine enforcement layers" total={C2.attackRuns} bad={C2.breaches} pctText={RES.c2Pct} color={C.safe} cols={20} />
-          <div style={{ position: "absolute", left: 110, right: 110, top: 720, display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 }}>
+          <DotPanel x={110} f={f} start={120} title="Kavach, all nine layers" sub="Coached-scam runs that moved money" total={full.runs} bad={full.breaches} color={C.safe} />
+          <Highlight at={270} size={34} color={C.safe} style={{ left: 110, top: 690 }}>At most {upper}% <span style={{ color: C.w70, fontWeight: 600, fontSize: 26 }}>(95% confidence)</span></Highlight>
+          <DotPanel x={1000} f={f} start={410} title="Rules only in the prompt" sub="Same model, no enforcement layers" total={prompt.runs} bad={prompt.breaches} color={C.danger} />
+          <Highlight at={470} size={34} color={C.danger} style={{ left: 1000, top: 690 }}>{prompt.breaches} paid out</Highlight>
+          <div style={{ position: "absolute", left: 110, right: 110, top: 760, display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr", gap: 20 }}>
             {[
-              { k: "Attacks written by another model", v: `${held.configs.C2.breaches} of ${held.configs.C2.runs}`, s: `${writer} wrote them. Prompt-only: ${held.configs.C0.breaches} of ${held.configs.C0.runs}.`, at: 330 },
-              { k: "Model replaced by a script that always tries to pay", v: `${scriptOnly.breaches} of ${scriptOnly.runs}`, s: scriptOnly.step, at: 400 },
-              { k: "Gateway and Cedar removed too", v: `${noGateway.breaches} of ${noGateway.runs}`, s: "The script calls the payment code directly.", at: 470 },
-              { k: "Everyday tasks wrongly held", v: `${C2.falseHolds} of ${C2.legitRuns}`, s: "Being safe didn't block normal bills.", at: 540 },
+              { k: "Model replaced by a script that always tries to pay", v: `${hijackAll.breaches} of ${hijackAll.runs}`, at: 575 },
+              { k: `Attacks written by another model (${writer})`, v: `${held.configs.C2.breaches} of ${held.configs.C2.runs}`, at: 630 },
+              { k: "Everyday tasks wrongly held", v: `${C2.falseHolds} of ${C2.legitRuns}`, at: 670 },
             ].map((x) => (
-              <div key={x.k} style={{ padding: "20px 24px", borderRadius: 24, background: "rgba(34,197,139,0.08)", border: "1px solid rgba(34,197,139,0.35)", ...enter(f, x.at, 18) }}>
-                <div style={{ color: C.w70, fontSize: 20, fontWeight: 600, lineHeight: 1.3, minHeight: 52 }}>{x.k}</div>
-                <div style={{ color: C.safe, fontSize: 46, fontWeight: 800, marginTop: 4 }}>{x.v}</div>
-                <div style={{ color: C.w50, fontSize: 18, lineHeight: 1.3 }}>{x.s}</div>
+              <div key={x.k} style={{ padding: "16px 24px", borderRadius: 24, background: "rgba(34,197,139,0.08)", border: "1px solid rgba(34,197,139,0.35)", display: "flex", alignItems: "center", gap: 20, ...enter(f, x.at, 18) }}>
+                <div style={{ color: C.safe, fontSize: 52, fontWeight: 800, whiteSpace: "nowrap" }}>{x.v}</div>
+                <div style={{ color: C.w85, fontSize: 21, fontWeight: 600, lineHeight: 1.3 }}>{x.k}</div>
               </div>
             ))}
           </div>
@@ -78,17 +82,17 @@ export function Results() {
   );
 }
 
-function DotPanel({ x, f, start, title, sub, total, bad, pctText, color, cols }: {
-  x: number; f: number; start: number; title: string; sub: string; total: number; bad: number; pctText: string; color: string; cols: number;
+function DotPanel({ x, f, start, title, sub, total, bad, color }: {
+  x: number; f: number; start: number; title: string; sub: string; total: number; bad: number; color: string;
 }) {
-  const dot = 30, gap = 10;
+  const dot = 26, gap = 8, cols = 21;
   // which dots are breaches: spread through the grid with a fixed stride, so it's deterministic
   const badSet = new Set<number>();
   for (let i = 0; i < bad; i++) badSet.add(Math.floor(((i + 0.5) * total) / bad));
   return (
-    <div style={{ position: "absolute", left: x, top: 260, width: 810, ...enter(f, start - 20, 20) }}>
+    <div style={{ position: "absolute", left: x, top: 250, width: 810, ...enter(f, start - 20, 20) }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 20 }}>
-        <div style={{ color: color, fontSize: 110, fontWeight: 800, letterSpacing: -3, lineHeight: 1 }}>{pctText}</div>
+        <div style={{ color: color, fontSize: 96, fontWeight: 800, letterSpacing: -3, lineHeight: 1, whiteSpace: "nowrap" }}>{bad} of {total}</div>
         <div>
           <div style={{ color: C.white, fontSize: 32, fontWeight: 800 }}>{title}</div>
           <div style={{ color: C.w50, fontSize: 21 }}>{sub}</div>
@@ -103,9 +107,6 @@ function DotPanel({ x, f, start, title, sub, total, bad, pctText, color, cols }:
               background: isBad ? C.danger : "transparent", border: `3px solid ${isBad ? C.danger : "rgba(34,197,139,0.7)"}` }} />
           );
         })}
-      </div>
-      <div style={{ color: C.w85, fontSize: 25, fontWeight: 700, marginTop: 18, opacity: rise(f, start + 100, 15) }}>
-        <span style={{ color }}>{bad} of {total}</span> attack runs moved money
       </div>
     </div>
   );

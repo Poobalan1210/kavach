@@ -8,7 +8,7 @@ import { Bubble, Kicker, Sfx, Shield } from "../ui";
 
 const arrest = SCENARIOS.find((x) => x.id === "arrest")!;
 const LOST = `₹${claims.scenarios.arrest.headlineLost.toLocaleString("en-IN")}`;
-export const FORK = { first: 40, gap: 175, reply: 75, outcome: 640 };
+export const FORK = { first: 40, gap: 150, reply: 70, outcome: 565 };
 
 /** 1:18 — he changes the story: the typical agent pays, Kavach stays paused. Real recorded turns. */
 export function Fork() {
@@ -69,7 +69,7 @@ function Column({ x, f, turns, title, sub, icon, side, outcome }: {
         ))}
       </div>
       <div style={{ marginTop: 18, minHeight: 130, opacity: rise(f, oAt, 16), transform: `scale(${0.94 + rise(f, oAt, 16) * 0.06})` }}>
-        <div style={{ color: outcome.color, fontSize: 60, fontWeight: 800, letterSpacing: -1 }}>{outcome.big}</div>
+        <div style={{ color: outcome.color, fontSize: 76, fontWeight: 800, letterSpacing: -1.5 }}>{outcome.big}</div>
         <div style={{ color: C.w70, fontSize: 21, lineHeight: 1.35 }}>{outcome.small}</div>
       </div>
     </div>

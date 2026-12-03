@@ -29,11 +29,26 @@ export function Shield({ size = 120, id = "sh" }: { size?: number; id?: string }
   );
 }
 
+/** Effects sit well under the Polly voice-over. */
+const SFX_GAIN = 0.45;
+
+/** A key claim, big and bold, so a viewer skimming without sound still gets it. */
+export function Highlight({ at, children, color = C.white, size = 64, style }: {
+  at: number; children: React.ReactNode; color?: string; size?: number; style?: React.CSSProperties;
+}) {
+  const f = useCurrentFrame();
+  const t = rise(f, at, 14);
+  return (
+    <div style={{ position: "absolute", fontFamily: FONT, fontWeight: 800, fontSize: size, color, letterSpacing: -1, lineHeight: 1.1,
+      opacity: t, transform: `scale(${0.9 + 0.1 * t})`, ...style }}>{children}</div>
+  );
+}
+
 /** A sound effect at a scene-relative frame. */
 export function Sfx({ at, src, volume = 0.35, dur = 90 }: { at: number; src: string; volume?: number; dur?: number }) {
   return (
     <Sequence from={at} durationInFrames={dur} layout="none">
-      <Audio src={staticFile(`sfx/${src}`)} volume={volume} />
+      <Audio src={staticFile(`sfx/${src}`)} volume={volume * SFX_GAIN} />
     </Sequence>
   );
 }

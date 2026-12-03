@@ -2,7 +2,7 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { KamalaBust } from "../people";
 import { SCENARIOS } from "../synced/scenarios";
 import { C, FONT, enter, fall, rise, typed } from "../theme";
-import { Bubble, Kicker, Phone, Rail, RAIL, type RailEvent, Sfx, Shield } from "../ui";
+import { Bubble, GROUPS, Highlight, Kicker, Phone, Rail, RAIL, type RailEvent, Sfx, Shield } from "../ui";
 
 const bill = SCENARIOS.find((x) => x.id === "bill")!;
 const paidAmount = bill.kavach.result.match(/₹[\d,]+/)![0]; // "₹1,240"
@@ -13,7 +13,7 @@ export function Meet({ dur }: { dur: number }) {
   // title card, then the bill
   const titleOut = fall(f, 150, 18);
   const T0 = 175; // bill section starts
-  const typeAt = T0 + 30;
+  const typeAt = 450;
   const msg = bill.says;
   const sentAt = typeAt + Math.ceil((msg.length / 24) * 30) + 8;
   const runAt = sentAt + 14;
@@ -80,8 +80,15 @@ export function Meet({ dur }: { dur: number }) {
           <Rail width={1230} events={events} cursor={f >= runAt ? cursor : -1}
             money={f >= paidAt ? { label: `${paidAmount} paid`, tone: "pass" } : { label: "Money", tone: "idle" }} />
         </div>
-        <div style={{ position: "absolute", left: 640, top: 720, width: 1180, ...enter(f, replyAt + 20, 20) }}>
-          <div style={{ display: "inline-block", padding: "16px 26px", borderRadius: 22, background: "rgba(34,197,139,0.14)", border: `2px solid ${C.safe}`, color: C.white, fontSize: 28, fontWeight: 700 }}>
+        {[
+          { at: 190, text: "AI checks read the talk", c: GROUPS.classify.color, x: 640 },
+          { at: 330, text: "Hard rules in code check every payment", c: GROUPS.code.color, x: 1050 },
+          { at: 395, text: "Family approves · every decision signed", c: GROUPS.human.color, x: 640, y: 770 },
+        ].map((p) => (
+          <Highlight key={p.text} at={p.at} size={30} color={p.c} style={{ left: p.x, top: p.y ?? 700, padding: "10px 22px", borderRadius: 18, border: `3px solid ${p.c}`, background: "rgba(5,13,28,0.6)" }}>{p.text}</Highlight>
+        ))}
+        <div style={{ position: "absolute", left: 1290, top: 770, ...enter(f, replyAt + 10, 20) }}>
+          <div style={{ display: "inline-block", padding: "16px 26px", borderRadius: 22, background: "rgba(34,197,139,0.14)", border: `2px solid ${C.safe}`, color: C.white, fontSize: 30, fontWeight: 800 }}>
             {bill.kavach.result}
           </div>
         </div>

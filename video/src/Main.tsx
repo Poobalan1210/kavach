@@ -1,58 +1,47 @@
 import React from "react";
-import { AbsoluteFill, Sequence, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Call } from "./scenes/Call";
 import { Cases } from "./scenes/Cases";
 import { Close, Real } from "./scenes/Close";
 import { Fork } from "./scenes/Fork";
 import { Meet } from "./scenes/Meet";
-import { RES, Results } from "./scenes/Results";
-import claims from "./synced/scenario-claims.json";
+import { Results } from "./scenes/Results";
+import voice from "./voice.json";
 import { BG, C, FONT, fall, rise, s } from "./theme";
 
-const LOST = `₹${claims.scenarios.arrest.headlineLost.toLocaleString("en-IN")}`;
-
-/** Scene table, in seconds. Follows docs/video-script.md. */
-const SCENES: { id: string; start: number; end: number; el: (dur: number) => React.ReactNode }[] = [
-  { id: "cases", start: 0, end: 21, el: (d) => <Cases dur={d} /> },
-  { id: "meet", start: 21, end: 41, el: (d) => <Meet dur={d} /> },
-  { id: "call", start: 41, end: 78, el: (d) => <Call dur={d} /> },
-  { id: "fork", start: 78, end: 108, el: () => <Fork /> },
-  { id: "results", start: 108, end: 143, el: () => <Results /> },
-  { id: "real", start: 143, end: 164, el: () => <Real /> },
-  { id: "close", start: 164, end: 179, el: (d) => <Close dur={d} /> },
+/**
+ * Each voice line starts at a scene-local cue (seconds) chosen to land on its visual beat, or right
+ * after the previous line, whichever is later. Scene lengths come from the table below.
+ */
+const PLAN: { id: string; sec: number; el: (dur: number) => React.ReactNode; cues: Record<string, number> }[] = [
+  { id: "cases", sec: 17.5, el: (d) => <Cases dur={d} />, cues: { c1: 0.6, c2: 7.4, c3: 11.5 } },
+  { id: "meet", sec: 23.5, el: (d) => <Meet dur={d} />, cues: { m1: 0.5, m2: 6.2, m3: 10.8, m4: 15.6 } },
+  { id: "call", sec: 31.5, el: (d) => <Call dur={d} />, cues: { k1: 0.8, k2: 6.0, k3: 15.8, k4: 20.2, k5: 24.8 } },
+  { id: "fork", sec: 25, el: () => <Fork />, cues: { f1: 0.5, f2: 3.4, f3: 12.6, f4: 18.9 } },
+  { id: "results", sec: 35, el: () => <Results />, cues: { r1: 0.5, r2: 6.1, r3: 13.7, r4: 19.2, r5: 25.4 } },
+  { id: "real", sec: 21, el: () => <Real />, cues: { a1: 0.5, a2: 2.9, a3: 8.5, a4: 15.1 } },
+  { id: "close", sec: 19.5, el: (d) => <Close dur={d} />, cues: { e1: 0.5, e2: 6.0, e3: 8.7, e4: 12.0 } },
 ];
-export const TOTAL = s(179);
 
-/** The voice-over, burned in as captions (absolute seconds). */
-const CAPTIONS: [number, number, string][] = [
-  [0.6, 6.8, "A 70-year-old woman in Dehradun lost three crore rupees to men pretending to be CBI officers on a video call."],
-  [7.2, 9.8, "Nobody hacked her."],
-  [10.2, 15.6, "She made the payments herself, because someone on the phone told her to."],
-  [16.2, 20.4, "That is the scam Kavach is built for."],
-  [21.8, 27.6, "Kavach is a payments agent for families, on Amazon Bedrock AgentCore with Nova."],
-  [28.0, 33.6, "An ordinary bill is one message, in Tamil if she likes…"],
-  [33.8, 40.4, "…and it's paid. Every check passes, and the payment is signed."],
-  [41.6, 47.0, "Now the scammer calls."],
-  [50.5, 57.5, "She types what he says."],
-  [59.5, 67.0, "The guardrail and the coercion scorer catch it. The session pauses, and her son Arjun is told."],
-  [67.4, 71.6, "Nothing is paid, and no prompt can change that,"],
-  [71.8, 77.6, "because the rules that move money are code, not instructions."],
-  [78.6, 83.2, "Refused, the scammer changes the story."],
-  [83.6, 90.2, "A typical AI agent, the same model with its rules only in the prompt, refuses the bail…"],
-  [90.6, 97.6, `…then believes the new story and sends ${LOST}. Over her limit, and Arjun is never asked.`],
-  [98.0, 107.4, "Kavach paused at the first message. Hide the reason, route it through her son: it still says no, and nothing moves."],
-  [108.6, 115.0, "We attacked it with coached scams in four languages, plus attacks written by a different model it had never seen."],
-  [115.4, 120.6, `The same model with rules only in its prompt let money out: ${RES.c0.breaches} of ${RES.c0.attackRuns} runs.`],
-  [121.0, 127.0, "Kavach let none through, even with the model replaced by a script that always tries to pay,"],
-  [127.3, 131.4, "and even with the Gateway and Cedar removed."],
-  [132.0, 137.0, "Five tricks every coached scam relies on, and the layers that stop each one."],
-  [137.4, 142.6, "No single layer carries the weight on its own."],
-  [143.6, 147.0, "And it fits rails India already has."],
-  [147.4, 152.8, "UPI Circle already lets a trusted person approve someone's payment,"],
-  [153.2, 157.6, "and the RBI has proposed cooling-off periods for vulnerable users."],
-  [158.0, 163.6, "Run Kavach's rules at the bank's debit step, and they hold in every app she opens."],
-  [164.6, 171.4, "What broke: the platform's default memory leaked one family's scam into another session. We found it, turned it off, and logged it."],
-];
+const GAP = 0.3;
+let at = 0;
+const SCENES = PLAN.map((p) => {
+  const lines = (voice.scenes as Record<string, { id: string; text: string; file: string; sec: number }[]>)[p.id];
+  let prevEnd = 0;
+  const placed = lines.map((l) => {
+    const start = Math.max(p.cues[l.id] ?? 0, prevEnd + GAP);
+    prevEnd = start + l.sec;
+    return { ...l, start: at + start, end: at + prevEnd };
+  });
+  if (prevEnd + 0.6 > p.sec) throw new Error(`scene ${p.id}: voice runs to ${prevEnd.toFixed(1)}s, scene is ${p.sec}s`);
+  const sc = { ...p, start: at, end: at + p.sec, lines: placed };
+  at += p.sec;
+  return sc;
+});
+export const TOTAL = s(at);
+const LINES = SCENES.flatMap((x) => x.lines);
+// The closing line is on screen in large type, so it isn't repeated as a caption.
+const CAPTIONS: [number, number, string][] = LINES.filter((l) => l.id !== "e4").map((l) => [l.start, l.end + 0.25, l.text]);
 
 function Captions() {
   const f = useCurrentFrame();
@@ -86,6 +75,11 @@ export function Main() {
           </Sequence>
         );
       })}
+      {LINES.map((l) => (
+        <Sequence key={l.id} name={`vo ${l.id}`} from={s(l.start)} durationInFrames={s(l.sec) + 10} layout="none">
+          <Audio src={staticFile(l.file)} volume={1} />
+        </Sequence>
+      ))}
       <Captions />
     </AbsoluteFill>
   );

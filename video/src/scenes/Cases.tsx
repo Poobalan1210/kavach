@@ -1,7 +1,7 @@
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { CASES } from "../synced/story";
 import { C, FONT, enter, rise } from "../theme";
-import { Kicker, Push, Sfx } from "../ui";
+import { Highlight, Kicker, Push, Sfx } from "../ui";
 
 /** 0:00 — the real reported cases, figures as each outlet reported them. */
 export function Cases({ dur }: { dur: number }) {
@@ -31,7 +31,10 @@ export function Cases({ dur }: { dur: number }) {
               );
             })}
           </div>
-          <div style={{ position: "absolute", top: 850, color: C.w50, fontSize: 21, ...enter(f, 330, 20, 0) }}>
+          <Highlight at={345} size={56} style={{ top: 790, width: "100%", textAlign: "center" }}>
+            Nobody hacked them. <span style={{ color: C.danger }}>They paid.</span>
+          </Highlight>
+          <div style={{ position: "absolute", top: 880, color: C.w50, fontSize: 20, ...enter(f, 240, 20, 0) }}>
             Figures are each outlet's, not ours.
           </div>
         </AbsoluteFill>

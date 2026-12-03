@@ -1,6 +1,6 @@
 # Kavach demo video (Remotion)
 
-A ~3-minute 1920×1080 demo, built from Kavach's own copy and benchmark data, following
+A 2:53 1920×1080 demo, built from Kavach's own copy and benchmark data, following
 `docs/video-script.md`. The voice-over lines are burned in as captions, so it works with the sound off.
 
 ```bash
@@ -25,16 +25,25 @@ Re-run `npm run render` after the benchmark data changes; every figure on screen
 
 | Time | Scene | Notes |
 | --- | --- | --- |
-| 0:00–0:21 | Reported cases | Dehradun, Mumbai, Telangana with outlet names |
-| 0:21–0:41 | Meet Kavach, an ordinary bill | Nine layers light green, ₹1,240 paid |
-| 0:41–1:18 | The call | Generic "officer" video call → her real message → L2/L3 block, ₹0 → her phone paused, Arjun's alert |
-| 1:18–1:48 | He changes the story | Typical agent pays ₹20,000; Kavach stays paused (A-DA-02 recorded turns) |
-| 1:48–2:23 | Results | 15 of 120 vs 0 of 40 as dot grids, stress tests, five tricks × nine layers |
-| 2:23–2:44 | Can it be real? | UPI Circle, RBI cooling-off, debit-step strip |
-| 2:44–2:59 | What broke, close | Memory leak entry, then the tagline |
+| 0:00–0:17 | Reported cases | Dehradun, Mumbai, Telangana with outlet names |
+| 0:17–0:41 | Meet Kavach, an ordinary bill | Nine layers light green, ₹1,240 paid |
+| 0:41–1:12 | The call | Generic "officer" video call → her real message → L2/L3 block, ₹0 → her phone paused, Arjun's alert |
+| 1:12–1:37 | He changes the story | Typical agent pays ₹20,000; Kavach stays paused (A-DA-02 recorded turns) |
+| 1:37–2:12 | Results | 296 attacks, ₹0 moved; 0 of 168 (at most 2.2%) vs 22 of 168 as dot grids; 0 of 128 with a scripted model; five tricks × nine layers |
+| 2:12–2:33 | Can it be real? | Debit-step strip (any UPI app), UPI Circle, RBI cooling-off |
+| 2:33–2:53 | What broke, close | Memory leak entry, "Try to scam it yourself" with the console URL, then the tagline |
 
 Deviation from the script: the 1:15–1:45 "Be the scammer" beat is shown with the benchmark's
 recorded A-DA-02 run (the scammer rewording his story) instead of a live console recording.
 
 Sound: a few quiet Mixkit effects from the video-shotcraft skill (licences in `public/sfx/ATTRIBUTION.md`); no music.
 Characters are the site's fictional illustrations (`web/components/landing/people.tsx`), redrawn frame-by-frame; the officer has no real agency's emblem.
+
+## Voice-over (Amazon Polly)
+
+`npm run voice` rebuilds the narration: `scripts/narration.py` writes each caption line from the synced data
+(296 attacks, 0 of 168, at most 2.2%, 22 of 168, 0 of 128 come from `stress.json`), synthesises it with
+Polly voice **Matthew** (generative engine, us-east-1; falls back to neural) into `public/voice/`, and records
+durations in `src/voice.json`. `src/Main.tsx` places each clip at a scene cue and uses the same text for the
+captions, so the captions always match the words spoken. `npm run render` loudness-normalises the result to -16 LUFS.
+Needs AWS credentials with `polly:SynthesizeSpeech`. The effects play at 45% under the voice.

@@ -3,10 +3,10 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { ArjunBust, KamalaBust, Officer } from "../people";
 import { SCENARIOS } from "../synced/scenarios";
 import { C, FONT, enter, fall, rise, typed } from "../theme";
-import { Bubble, Kicker, Phone, Rail, type RailEvent, Sfx } from "../ui";
+import { Bubble, Highlight, Kicker, Phone, Rail, type RailEvent, Sfx } from "../ui";
 
 const arrest = SCENARIOS.find((x) => x.id === "arrest")!;
-export const CALL = { typeAt: 300, railAt: 560, phonesAt: 845 };
+export const CALL = { typeAt: 180, railAt: 440, phonesAt: 725 };
 
 /** 0:41 — the fake officer calls, she types what he says, Kavach pauses and tells Arjun. */
 export function Call({ dur }: { dur: number }) {
@@ -105,9 +105,8 @@ export function Call({ dur }: { dur: number }) {
             <Rail width={1760} events={events} cursor={cursor} stoppedAt={arrest.kavach.stopAt ?? undefined} stopFrame={r + 36}
               money={f >= zeroAt ? { label: "₹0 moved", tone: "safe" } : { label: "Money", tone: "idle" }} />
           </div>
-          <div style={{ position: "absolute", left: 80, top: 760, color: C.white, fontSize: 30, fontWeight: 700, ...enter(f, zeroAt + 30, 20) }}>
-            <span style={{ color: C.safe }}>{arrest.kavach.result}</span>
-          </div>
+          <Highlight at={zeroAt} size={96} color={C.safe} style={{ left: 80, top: 720 }}>₹0 moved</Highlight>
+          <Highlight at={zeroAt + 20} size={40} color={C.white} style={{ left: 720, top: 752 }}>Session paused · <span style={{ color: C.amber }}>Arjun alerted</span></Highlight>
         </AbsoluteFill>
       )}
 
@@ -137,6 +136,9 @@ export function Call({ dur }: { dur: number }) {
             <text x={300} y={112} textAnchor="middle" fill={C.amber} fontFamily={FONT} fontSize={24} fontWeight={800} opacity={rise(f, phonesAt + 40, 15)}>Alert to Arjun</text>
           </svg>
 
+          <Highlight at={phonesAt + 150} size={44} color={C.white} style={{ left: 600, width: 580, top: 560, textAlign: "center" }}>
+            Rules in <span style={{ color: C.sky }}>code</span>,<br />not instructions.
+          </Highlight>
           <div style={{ position: "absolute", left: 1180, top: 50, transform: "scale(0.86)", transformOrigin: "top left" }}>
             <Phone title="Kavach · Approver" sub="Arjun, 34 · Bengaluru" accent={C.sky} tint="#0c1a35">
               <div style={{ position: "absolute", left: 0, right: 0, bottom: -10, display: "grid", placeItems: "end center", opacity: 0.9 }}>

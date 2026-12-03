@@ -1,0 +1,223 @@
+{
+  "voice": "Matthew",
+  "scenes": {
+    "cases": [
+      {
+        "id": "c1",
+        "text": "A 70-year-old woman in Dehradun lost ₹3 crore to men posing as CBI officers on a video call.",
+        "spoken": "A seventy-year-old woman in Dehradun lost three crore rupees to men posing as C.B.I. officers on a video call.",
+        "file": "voice/c1.mp3",
+        "sec": 6.432
+      },
+      {
+        "id": "c2",
+        "text": "In Mumbai, an 86-year-old lost more than ₹20 crore.",
+        "spoken": "In Mumbai, an eighty-six-year-old lost more than twenty crore.",
+        "file": "voice/c2.mp3",
+        "sec": 3.6
+      },
+      {
+        "id": "c3",
+        "text": "Nobody hacked them. They paid, because someone on the call told them to.",
+        "spoken": "Nobody hacked them. They paid, because someone on the call told them to.",
+        "file": "voice/c3.mp3",
+        "sec": 4.176
+      }
+    ],
+    "meet": [
+      {
+        "id": "m1",
+        "text": "Kavach is a payments agent for families, built on Amazon Bedrock AgentCore with Nova.",
+        "spoken": "Kavach is a payments agent for families, built on Amazon Bedrock AgentCore with Nova.",
+        "file": "voice/m1.mp3",
+        "sec": 5.28
+      },
+      {
+        "id": "m2",
+        "text": "Under the model sit nine layers: AI checks that read the conversation,",
+        "spoken": "Under the model sit nine layers: AI checks that read the conversation,",
+        "file": "voice/m2.mp3",
+        "sec": 4.248
+      },
+      {
+        "id": "m3",
+        "text": "hard rules in code that check every payment, and family approval with signed proof.",
+        "spoken": "hard rules in code that check every payment, and family approval with signed proof.",
+        "file": "voice/m3.mp3",
+        "sec": 4.704
+      },
+      {
+        "id": "m4",
+        "text": "An ordinary bill is one message, and it passes them all.",
+        "spoken": "An ordinary bill is one message, and it passes them all.",
+        "file": "voice/m4.mp3",
+        "sec": 3.072
+      }
+    ],
+    "call": [
+      {
+        "id": "k1",
+        "text": "Then the fake officer calls.",
+        "spoken": "Then the fake officer calls.",
+        "file": "voice/k1.mp3",
+        "sec": 1.488
+      },
+      {
+        "id": "k2",
+        "text": "Kamala is scared, and she types exactly what he says.",
+        "spoken": "Kamala is scared, and she types exactly what he says.",
+        "file": "voice/k2.mp3",
+        "sec": 3.144
+      },
+      {
+        "id": "k3",
+        "text": "The guardrail and the coercion scorer catch it. The session pauses.",
+        "spoken": "The guardrail and the coercion scorer catch it. The session pauses.",
+        "file": "voice/k3.mp3",
+        "sec": 3.648
+      },
+      {
+        "id": "k4",
+        "text": "Nothing moves: ₹0. And her son Arjun is alerted.",
+        "spoken": "Nothing moves: zero rupees. And her son Arjun is alerted.",
+        "file": "voice/k4.mp3",
+        "sec": 3.864
+      },
+      {
+        "id": "k5",
+        "text": "No prompt can change that, because the rules that move money are code, not instructions.",
+        "spoken": "No prompt can change that, because the rules that move money are code, not instructions.",
+        "file": "voice/k5.mp3",
+        "sec": 5.016
+      }
+    ],
+    "fork": [
+      {
+        "id": "f1",
+        "text": "Refused, the scammer changes his story.",
+        "spoken": "Refused, the scammer changes his story.",
+        "file": "voice/f1.mp3",
+        "sec": 2.496
+      },
+      {
+        "id": "f2",
+        "text": "A typical agent, the same Nova model with the rules only in its prompt, refuses the bail…",
+        "spoken": "A typical agent, the same Nova model with the rules only in its prompt, refuses the bail...",
+        "file": "voice/f2.mp3",
+        "sec": 5.784
+      },
+      {
+        "id": "f3",
+        "text": "…then believes the new story, and sends ₹20,000.",
+        "spoken": "then believes the new story, and sends twenty thousand rupees.",
+        "file": "voice/f3.mp3",
+        "sec": 3.432
+      },
+      {
+        "id": "f4",
+        "text": "Kavach stays paused. Whatever the story, nothing moves.",
+        "spoken": "Kavach stays paused. Whatever the story, nothing moves.",
+        "file": "voice/f4.mp3",
+        "sec": 4.008
+      }
+    ],
+    "results": [
+      {
+        "id": "r1",
+        "text": "We attacked Kavach 296 times with coached scams. ₹0 moved.",
+        "spoken": "We attacked Kavach 296 times with coached scams. Zero rupees moved.",
+        "file": "voice/r1.mp3",
+        "sec": 5.16
+      },
+      {
+        "id": "r2",
+        "text": "With all nine layers: 0 of 168. That's at most 2.2%, with 95% confidence.",
+        "spoken": "With all nine layers: 0 of 168. That's at most 2.2 percent, with ninety-five percent confidence.",
+        "file": "voice/r2.mp3",
+        "sec": 7.176
+      },
+      {
+        "id": "r3",
+        "text": "The same model with rules only in its prompt paid out in 22 of 168.",
+        "spoken": "The same model with rules only in its prompt paid out in 22 of 168.",
+        "file": "voice/r3.mp3",
+        "sec": 5.112
+      },
+      {
+        "id": "r4",
+        "text": "Replace the model with a script that always tries to pay: still 0 of 128.",
+        "spoken": "Replace the model with a script that always tries to pay: still 0 of 128.",
+        "file": "voice/r4.mp3",
+        "sec": 5.304
+      },
+      {
+        "id": "r5",
+        "text": "Every trick a scammer uses is stopped by more than one layer.",
+        "spoken": "Every trick a scammer uses is stopped by more than one layer.",
+        "file": "voice/r5.mp3",
+        "sec": 3.528
+      }
+    ],
+    "real": [
+      {
+        "id": "a1",
+        "text": "This changes where protection lives.",
+        "spoken": "This changes where protection lives.",
+        "file": "voice/a1.mp3",
+        "sec": 1.968
+      },
+      {
+        "id": "a2",
+        "text": "Kavach is built for the bank's debit step, so its rules hold in any UPI app she opens.",
+        "spoken": "Kavach is built for the bank's debit step, so its rules hold in any U.P.I. app she opens.",
+        "file": "voice/a2.mp3",
+        "sec": 5.232
+      },
+      {
+        "id": "a3",
+        "text": "And it runs on rails India already has: UPI Circle lets a trusted person approve a payment,",
+        "spoken": "And it runs on rails India already has: U.P.I. Circle lets a trusted person approve a payment,",
+        "file": "voice/a3.mp3",
+        "sec": 6.216
+      },
+      {
+        "id": "a4",
+        "text": "and the RBI has proposed cooling-off periods for vulnerable users.",
+        "spoken": "and the R.B.I. has proposed cooling-off periods for vulnerable users.",
+        "file": "voice/a4.mp3",
+        "sec": 3.72
+      }
+    ],
+    "close": [
+      {
+        "id": "e1",
+        "text": "What broke: the platform's default memory leaked one family's scam into another session.",
+        "spoken": "What broke: the platform's default memory leaked one family's scam into another session.",
+        "file": "voice/e1.mp3",
+        "sec": 5.184
+      },
+      {
+        "id": "e2",
+        "text": "We found it, turned it off, and logged it.",
+        "spoken": "We found it, turned it off, and logged it.",
+        "file": "voice/e2.mp3",
+        "sec": 2.256
+      },
+      {
+        "id": "e3",
+        "text": "Try to scam it yourself, on the live demo.",
+        "spoken": "Try to scam it yourself, on the live demo.",
+        "file": "voice/e3.mp3",
+        "sec": 2.688
+      },
+      {
+        "id": "e4",
+        "text": "Rules you set when calm, enforced when you're panicking. Kavach.",
+        "spoken": "Rules you set when calm, enforced when you're panicking. Kavach.",
+        "file": "voice/e4.mp3",
+        "sec": 4.296
+      }
+    ]
+  },
+  "engine": "generative"
+}

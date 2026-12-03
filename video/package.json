@@ -30,7 +30,8 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
     "sync": "node scripts/sync-data.mjs",
-    "render": "npm run sync && remotion render src/index.ts KavachDemo out/kavach-demo.mp4 --codec h264 --crf 18"
+    "render": "npm run sync && remotion render src/index.ts KavachDemo out/raw.mp4 --codec h264 --crf 18 && ffmpeg -v error -y -i out/raw.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -movflags +faststart out/kavach-demo.mp4 && rm out/raw.mp4",
+    "voice": "npm run sync && python3 scripts/narration.py"
   },
   "allowScripts": {
     "esbuild": false

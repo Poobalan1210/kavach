@@ -11,15 +11,15 @@ const plainFix = (t: string) => firstSentence(t).replace(/\s*\(verified: (.*)\)$
 export function Real() {
   const f = useCurrentFrame();
   const cards = ADOPTION.already;
-  const ats = [100, 290, 400];
-  const stripAt = 450;
+  const ats = [255, 453, 520];
+  const stripAt = 85;
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
       <div style={{ position: "absolute", top: 60, left: 110, ...enter(f, 0, 20) }}>
         <Kicker>Can it be real?</Kicker>
         <div style={{ color: C.white, fontSize: 56, fontWeight: 800, marginTop: 10 }}>Built from pieces Indian payments already have</div>
       </div>
-      <div style={{ position: "absolute", top: 240, left: 110, right: 110, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 30 }}>
+      <div style={{ position: "absolute", top: 360, left: 110, right: 110, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 30 }}>
         {cards.map((c, i) => (
           <div key={c.title} style={{ padding: "30px 32px", borderRadius: 30, background: "rgba(255,255,255,0.05)", border: `1px solid ${C.w18}`, ...enter(f, ats[i], 22, 30) }}>
             <div style={{ color: C.white, fontSize: 31, fontWeight: 800, lineHeight: 1.2 }}>{c.title}</div>
@@ -28,15 +28,15 @@ export function Real() {
           </div>
         ))}
       </div>
-      <div style={{ position: "absolute", top: 730, left: 110, right: 110, display: "flex", alignItems: "center", justifyContent: "center", gap: 26, ...enter(f, stripAt, 20) }}>
+      <div style={{ position: "absolute", top: 205, left: 110, right: 110, display: "flex", alignItems: "center", justifyContent: "center", gap: 26, ...enter(f, stripAt, 20) }}>
         {[
           { t: "Kavach's rules", c: C.safe },
           { t: "at the bank's debit step", c: C.sky },
-          { t: "hold in every app she opens", c: C.white },
+          { t: "holds in any UPI app she opens", c: C.white },
         ].map((x, i) => (
           <div key={x.t} style={{ display: "flex", alignItems: "center", gap: 26, opacity: rise(f, stripAt + i * 20, 14) }}>
             {i > 0 && <span style={{ color: C.w50, fontSize: 40 }}>→</span>}
-            <span style={{ padding: "16px 28px", borderRadius: 22, border: `2px solid ${x.c}`, color: x.c, fontSize: 30, fontWeight: 800 }}>{x.t}</span>
+            <span style={{ padding: "16px 30px", borderRadius: 22, border: `3px solid ${x.c}`, color: x.c, fontSize: i === 2 ? 44 : 34, fontWeight: 800, background: i === 2 ? "rgba(34,197,139,0.14)" : "transparent" }}>{x.t}</span>
           </div>
         ))}
       </div>
@@ -50,12 +50,24 @@ const leak = broke.find((e) => /memory/i.test(e.cause) && /household/i.test(e.ca
 /** 2:44 — what broke, then the line. */
 export function Close({ dur }: { dur: number }) {
   const f = useCurrentFrame();
-  const endAt = 225;
+  const endAt = 345;
+  const brokeEnd = 250;
+  const tryAt = 255;
   const held = leak.cause.match(/Deterministic layers still held; no money moved/)?.[0];
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
-      {f < endAt + 10 && (
-        <AbsoluteFill style={{ opacity: fall(f, endAt - 12, 16), alignItems: "center" }}>
+      {f >= tryAt - 6 && f < endAt + 10 && (
+        <AbsoluteFill style={{ opacity: Math.min(rise(f, tryAt - 6, 14), fall(f, endAt - 12, 16)), alignItems: "center", justifyContent: "center" }}>
+          <Kicker color={C.sky}>Try it yourself</Kicker>
+          <div style={{ color: C.white, fontSize: 84, fontWeight: 800, marginTop: 16, letterSpacing: -2 }}>Try to scam it yourself.</div>
+          <div style={{ marginTop: 30, padding: "18px 36px", borderRadius: 24, border: `3px solid ${C.sky}`, color: C.sky, fontSize: 40, fontWeight: 800 }}>
+            main.d3fjay6nf7qqoi.amplifyapp.com/console
+          </div>
+          <div style={{ color: C.w70, fontSize: 28, marginTop: 20 }}>Shield Console → <b style={{ color: C.white }}>Be the scammer</b>. An AI plays Kamala; you play the caller.</div>
+        </AbsoluteFill>
+      )}
+      {f < brokeEnd + 10 && (
+        <AbsoluteFill style={{ opacity: fall(f, brokeEnd - 12, 16), alignItems: "center" }}>
           <div style={{ position: "absolute", top: 180, width: 1480, padding: "44px 52px", borderRadius: 34, background: "rgba(255,181,71,0.06)", border: `2px solid rgba(255,181,71,0.45)`, ...enter(f, 0, 20) }}>
             <Kicker color={C.amber}>What broke · {leak.test} · {leak.date}</Kicker>
             <div style={{ color: C.white, fontSize: 38, fontWeight: 800, marginTop: 18, lineHeight: 1.3 }}>
