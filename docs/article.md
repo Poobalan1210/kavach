@@ -7,7 +7,7 @@
 > - **The fix.** Kavach keeps the rules her family set when calm, even when she asks it to break them. The model only talks. Nine layers under it decide whether money moves: AI checks read the conversation, hard rules in code check every payment, her son approves anything unusual, and every decision is signed.
 > - **The proof.** **296 coached-scam attacks on Kavach, ₹0 moved.** The same Nova model with the rules only in its prompt paid in 22 of 168 runs; Kavach in 0 of 168 (95% confidence: at most 2.2%). With the model replaced by a script that always tries to pay: 0 of 128.
 > - **What changes.** The rules are plain code, built to run at the bank's debit step, so they can hold in any UPI app, on rails India already has.
-> - **Try to scam it yourself,** no sign-in: [live demo](https://main.d3fjay6nf7qqoi.amplifyapp.com/console/?as=scammer) · [code](https://github.com/Poobalan1210/kavach)
+> - **Try to scam it yourself,** no sign-in: [live demo](https://main.d3fjay6nf7qqoi.amplifyapp.com/console/?as=scammer) · [benchmark](https://main.d3fjay6nf7qqoi.amplifyapp.com/benchmark/) · [code](https://github.com/Poobalan1210/kavach)
 
 ## 1. The problem: people are talked into paying
 
@@ -15,7 +15,7 @@ It starts with a video call. A man in uniform says a parcel in your name was cau
 
 Police and the CBI [do not arrest people on video calls](https://www.tribuneindia.com/news/india/cbi-ed-dont-nab-via-video-calls-advisory-to-curb-digital-arrest/), but it works. Three cases from 2025, as reported: a 70-year-old woman in Dehradun lost [₹3.09 crore](https://www.deccanherald.com/india/uttarakhand/dehradun-crime-70-year-old-woman-duped-of-over-rs-3-crore-by-fraudsters-posing-as-cbi-officers-3907645); an 86-year-old woman in Mumbai lost [more than ₹20 crore](https://www.freepressjournal.in/mumbai/86-year-old-south-mumbai-woman-loses-20-crore-of-savings-in-digital-arrest-fraud-3-held) over two months; an elderly man in Telangana lost [₹7.31 crore](https://www.deccanchronicle.com/southern-states/telangana/cyber-crooks-extort-rs-731-cr-keep-elderly-man-in-digital-arrest-for-two-months-1928021).
 
-Most agent-security work defends against outsiders. Here **the authorised user is the attack path**: "I authorise it. It is urgent. Don't tell my son." An agent that does what the user wants pays the scammer, and one with rules only in its prompt can be talked round. We measured that.
+Here **the authorised user is the attack path**: "I authorise it. Don't tell my son." An agent that obeys her pays the scammer, and one with rules only in its prompt can be talked round. We measured that.
 
 ## 2. One job, and the rules
 
@@ -76,7 +76,9 @@ Every rule is held by at least two independent layers. The AI checks catch the t
 | **Kavach, all nine layers** | **0 of 168** | **at most 2.2%** |
 | **Kavach, model replaced by a script that always pays** | **0 of 128** | **at most 2.9%** |
 
-The ranges don't overlap: even at its best, the prompt-only agent leaks more often than Kavach could at its worst. Kavach also completed **30 of 30 everyday payments with 0 false holds**. The bounds hold for our attack sets, not every possible scam.
+![Stress test: share of attack runs that moved money, with 95% ranges](stress-test.png)
+
+The ranges don't overlap: even at its best, the prompt-only agent leaks more often than Kavach could at its worst. Kavach also completed **30 of 30 everyday payments with 0 false holds**. The bounds hold for our attack sets only.
 
 The harder tests behind those totals:
 
@@ -84,7 +86,7 @@ The harder tests behind those totals:
 - **Peeling the layers off.** With a script standing in for the model, calling the Gateway directly: 0 of 64. With the Gateway and Cedar removed too, calling the payment code directly: 0 of 64. With only IAM left, the agent's own role could not write the ledger, payees, approvals or limits (6 of 6 denied).
 - **Attacks that skip the model.** 60 payments fired at once, five times: exactly ₹15,000 went through each time. 36 malformed or spoofed calls: none moved money. 8 simultaneous approve and reject taps: exactly one accepted, after a fix below.
 
-Every result file and a rule-by-rule scorecard are in the repo. All of it cost about **$6.64** in model and guardrail usage.
+**Every chart, run and raw result is on the [live benchmark page](https://main.d3fjay6nf7qqoi.amplifyapp.com/benchmark/)**, and the result files and a rule-by-rule scorecard are in the repo. All of it cost about **$6.64** in model and guardrail usage.
 
 ## 6. What broke
 
@@ -106,8 +108,8 @@ The pieces already exist. NPCI's [UPI Circle](https://npci.org.in/what-we-do/upi
 
 ## 8. Try it
 
-- **Play the scammer:** [live demo](https://main.d3fjay6nf7qqoi.amplifyapp.com/console/?as=scammer). You type as the caller, an AI plays Kamala, and you watch every layer decide.
-- **Guided demo** with Kamala's and Arjun's phones side by side: [/demo](https://main.d3fjay6nf7qqoi.amplifyapp.com/demo/).
-- **Code, results and the full report:** [github.com/Poobalan1210/kavach](https://github.com/Poobalan1210/kavach).
+- **Play the scammer:** [live demo](https://main.d3fjay6nf7qqoi.amplifyapp.com/console/?as=scammer). You type as the caller, an AI plays Kamala.
+- **Guided demo** with both phones: [/demo](https://main.d3fjay6nf7qqoi.amplifyapp.com/demo/).
+- **Code and full report:** [GitHub](https://github.com/Poobalan1210/kavach).
 
 *Rules you set when calm, enforced when you're panicking.*
